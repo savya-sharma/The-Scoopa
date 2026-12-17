@@ -1,0 +1,229 @@
+/*
+ * Scoopa hero + mascot styles.
+ * Everything is scoped under .scoopa-hero / .scoopa-mascot: no html, body,
+ * universal (*) or element-only selectors, so nothing leaks into the host site.
+ *
+ * Customise with CSS variables on .scoopa-hero (or via the component props):
+ *   --scoopa-bg, --scoopa-navy, --scoopa-orange, --scoopa-yellow, --scoopa-teal
+ *   --scoopa-font-display   wordmark font   (defaults to --font-lilita if the site defines it)
+ *   --scoopa-font-body      tagline / CTA   (defaults to --font-fredoka if the site defines it)
+ *   --scoopa-hero-min-height                (default 100svh when fullHeight)
+ *   --scoopa-hero-max-width                 (default 1280px)
+ */
+
+.scoopa-hero {
+  --scoopa-bg: #fff8e9;
+  --scoopa-navy: #102d70;
+  --scoopa-orange: #ff7138;
+  --scoopa-yellow: #ffc928;
+  --scoopa-teal: #16a995;
+  --scoopa-font-display: var(--font-lilita, 'Lilita One'), 'Arial Rounded MT Bold', 'Arial Black', system-ui, sans-serif;
+  --scoopa-font-body: var(--font-fredoka, 'Fredoka'), 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  overflow: hidden;
+  padding: clamp(28px, 5vw, 72px) clamp(20px, 5vw, 72px);
+  background: var(--scoopa-bg);
+  color: var(--scoopa-navy);
+  font-family: var(--scoopa-font-body);
+}
+
+.scoopa-hero--full { min-height: var(--scoopa-hero-min-height, 100svh); }
+
+.scoopa-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas: 'copy stage';
+  align-items: center;
+  gap: clamp(16px, 4vw, 64px);
+  width: 100%;
+  max-width: var(--scoopa-hero-max-width, 1280px);
+  margin: 0 auto;
+}
+.scoopa-hero--mascot-left .scoopa-hero__inner {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-areas: 'stage copy';
+}
+.scoopa-hero--no-mascot .scoopa-hero__inner { grid-template-columns: 1fr; grid-template-areas: 'copy'; }
+
+/* ---------- Copy ---------- */
+.scoopa-hero__copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 2vw, 28px);
+  min-width: 0;
+}
+
+.scoopa-hero__title {
+  margin: 0;
+  font-family: var(--scoopa-font-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 10.5vw, 10.5rem);
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+  color: var(--scoopa-navy);
+  text-shadow: 0.045em 0.05em 0 var(--scoopa-yellow);
+  white-space: nowrap;
+}
+
+.scoopa-hero__tagline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.32em;
+  margin: 0;
+  font-family: var(--scoopa-font-body);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.3vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.scoopa-hero__word--orange { color: var(--scoopa-orange); }
+.scoopa-hero__word--teal { color: var(--scoopa-teal); }
+.scoopa-hero__word--navy { color: var(--scoopa-navy); }
+
+.scoopa-hero__cta {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: clamp(4px, 1vw, 12px);
+  padding: 0.85em 1.5em 0.85em 1.6em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--scoopa-navy);
+  color: var(--scoopa-bg);
+  font-family: var(--scoopa-font-body);
+  font-weight: 500;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 0.3em 0 var(--scoopa-orange);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.scoopa-hero__cta:hover { transform: translateY(-2px); box-shadow: 0 calc(0.3em + 2px) 0 var(--scoopa-orange); }
+.scoopa-hero__cta:active { transform: translateY(0.2em); box-shadow: 0 0.1em 0 var(--scoopa-orange); }
+.scoopa-hero__cta:focus-visible { outline: 3px solid var(--scoopa-teal); outline-offset: 4px; }
+.scoopa-hero__cta-icon { width: 1.15em; height: 1.15em; transition: transform 0.18s ease; }
+.scoopa-hero__cta:hover .scoopa-hero__cta-icon { transform: translateX(3px); }
+
+/* ---------- Mascot stage ---------- */
+.scoopa-hero__stage {
+  grid-area: stage;
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 76svh, 760px);
+  min-width: 0;
+}
+/* One soft brand-yellow disc behind the mascot */
+.scoopa-hero__disc {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(86%, 72vh, 620px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--scoopa-yellow) 46%, transparent) 0%, color-mix(in srgb, var(--scoopa-yellow) 22%, transparent) 62%, transparent 72%);
+  pointer-events: none;
+}
+.scoopa-hero__mascot { position: absolute; inset: 0; }
+
+/* ---------- <ScoopaMascot /> (also usable on its own) ---------- */
+.scoopa-mascot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+}
+.scoopa-mascot__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.scoopa-mascot.is-ready .scoopa-mascot__canvas { opacity: 1; }
+
+/* "Hello!" speech bubble (placed by the animation code; tail points at the head) */
+.scoopa-mascot__hello {
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 0.55em 0.2em;
+  padding: 0.5em 0.85em 0.55em;
+  border: 0.14em solid var(--scoopa-navy, #102d70);
+  border-radius: 1.1em;
+  background: #fff;
+  color: var(--scoopa-navy, #102d70);
+  box-shadow: 0 0.2em 0 var(--scoopa-navy, #102d70);
+  font: 500 16px / 1 var(--scoopa-font-body, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transform-origin: 0 100%;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.scoopa-mascot__hello::after {
+  content: '';
+  position: absolute;
+  left: 0.7em;
+  bottom: -0.62em;
+  width: 0.9em;
+  height: 0.9em;
+  background: #fff;
+  border-right: 0.14em solid var(--scoopa-navy, #102d70);
+  border-bottom: 0.14em solid var(--scoopa-navy, #102d70);
+  border-bottom-right-radius: 0.2em;
+  transform: skewX(28deg) rotate(45deg) scale(0.75);
+}
+
+/* ---------- Tablet & mobile: copy first, mascot below ---------- */
+@media (max-width: 900px) {
+  .scoopa-hero__inner,
+  .scoopa-hero--mascot-left .scoopa-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'copy' 'stage';
+    gap: 8px;
+  }
+  .scoopa-hero__copy { align-items: center; text-align: center; padding-top: clamp(12px, 4vw, 40px); }
+  .scoopa-hero__tagline { justify-content: center; font-size: clamp(1.2rem, 4.4vw, 2rem); }
+  .scoopa-hero__title { font-size: clamp(3.6rem, 19vw, 9rem); }
+  .scoopa-hero__stage { height: clamp(320px, 60svh, 680px); }
+  .scoopa-hero__disc { width: min(92%, 52svh, 560px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scoopa-hero__cta,
+  .scoopa-hero__cta-icon,
+  .scoopa-mascot__canvas { transition: none; }
+}
+
+/* ---------- <ScoopaCrowd /> (a crowd of mascots over its parent) ---------- */
+.scoopa-crowd {
+  position: absolute;
+  inset: 0;
+}
+.scoopa-crowd__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}

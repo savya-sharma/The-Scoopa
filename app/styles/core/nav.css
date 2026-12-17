@@ -1,0 +1,265 @@
+/* ============================================================================
+   HEADER + MENU (components/core/SiteNav.js)
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  /* above the menu card too, so the button it grows from and shrinks back
+     into always shows */
+  z-index: calc(var(--z-menu) + 1);
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-inline: var(--gutter);
+  color: var(--navy);
+  pointer-events: none;
+  transition: color 0.4s var(--ease-out), translate 0.5s var(--ease-out);
+}
+.site-header > * {
+  pointer-events: auto;
+}
+.site-header.is-tucked {
+  translate: 0 -110%;
+}
+.site-header.is-dark,
+.site-header.is-open {
+  color: var(--cream);
+}
+
+.site-header__logo {
+  display: block;
+  width: clamp(104px, 8vw, 136px);
+  transition: transform 0.4s var(--ease-pop);
+}
+.site-header__logo img {
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-header__logo:hover {
+    transform: rotate(-3deg) scale(1.04);
+  }
+}
+
+/* the Menu button: a chunky yellow pill, ink outline, a solid navy shadow
+   underneath; it presses down into its shadow */
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 7.6rem;
+  min-height: 3.1rem;
+  padding: 0.5em 1.5em 0.55em;
+  border: 2.5px solid #2b2420;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  box-shadow: 2px 4px 0 var(--navy);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: transform 0.25s var(--ease-pop), box-shadow 0.25s var(--ease-pop), background-color 0.4s 0.2s;
+  position: relative;
+  overflow: hidden; /* the wave stays inside the pill (the shadow is outside it) */
+  isolation: isolate;
+}
+/* the hover scribble: a bold orange marker line draws itself in from the
+   left, in slanted up-and-down strokes (each one forward, then a little
+   back, like a hand scribbling), and as it reaches the right the gaps fill
+   in, so the button ends evenly orange. On leave the fill lifts and the line
+   undraws back to the left. One stroked path, drawn with stroke-dashoffset
+   (pathLength="1" makes the dash the whole line). */
+.menu-toggle__scribble {
+  position: absolute;
+  inset: -6% -4%;
+  width: 108%;
+  height: 112%;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+.menu-toggle__scribble path {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* a gap longer than the line, and the offset a hair past it: hidden
+     completely (no round-cap dot left behind) */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.01;
+  transition-property: stroke-dashoffset;
+  transition-duration: 0.75s;
+  transition-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+}
+.menu-toggle__scribble-fill {
+  fill: var(--orange);
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 0.15s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover .menu-toggle__scribble path {
+    stroke-dashoffset: 0;
+  }
+  .menu-toggle:hover .menu-toggle__scribble-fill {
+    opacity: 1;
+    transition-duration: 0.25s;
+    transition-delay: 0.62s;
+  }
+}
+.menu-toggle:focus-visible .menu-toggle__scribble path {
+  stroke-dashoffset: 0;
+}
+.menu-toggle:focus-visible .menu-toggle__scribble-fill {
+  opacity: 1;
+  transition-duration: 0.25s;
+  transition-delay: 0.62s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle__scribble path,
+  .menu-toggle__scribble-fill {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 3px 6px 0 var(--navy);
+  }
+}
+.menu-toggle:active {
+  transform: translate(2px, 4px);
+  box-shadow: 0 0 0 var(--navy);
+  transition-duration: 0.08s;
+}
+.menu-toggle:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+/* over the navy menu (and dark sections) the shadow turns cream */
+.site-header.is-dark .menu-toggle {
+  box-shadow: 2px 4px 0 var(--cream);
+}
+.site-header.is-dark .menu-toggle:active {
+  box-shadow: 0 0 0 var(--cream);
+}
+/* the label: "Menu" and "Close" in one cell, rolling past each other */
+.menu-toggle__roll {
+  display: grid;
+  overflow: clip;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+.menu-toggle__roll > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: translate 0.55s var(--ease-pop);
+}
+.menu-toggle__roll > span:last-child {
+  translate: 0 130%;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__roll > span:first-child {
+  translate: 0 -130%;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__roll > span:last-child {
+  translate: 0 0;
+}
+
+/* ---------------------------------------------------------------- the menu */
+/* a short dropdown: a rounded yellow card in the top right corner, holding
+   the Close button (the header sits above it while open) and the pages in
+   big navy type. A faint wash over the page behind; clicking it closes. */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  visibility: hidden;
+  pointer-events: none;
+}
+.menu:not([inert]) {
+  pointer-events: auto;
+}
+.menu__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(16 45 112 / 0.18);
+}
+.menu__panel {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: calc(100svh - 1.5rem);
+  overflow-y: auto;
+  padding: calc(var(--nav-h) + clamp(0.5rem, 3vh, 2rem)) clamp(1.5rem, 3vw, 2.6rem) clamp(2.5rem, 9vh, 5.5rem);
+  border-radius: 28px;
+  background: var(--yellow);
+  box-shadow: 0 24px 60px -20px rgb(16 45 112 / 0.35);
+}
+.menu__list {
+  display: grid;
+  gap: clamp(1.1rem, 0.5rem + 1.6vw, 2.1rem);
+}
+.menu__link {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: clamp(3.2rem, 2.2rem + 3.6vw, 5.4rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--navy);
+  transition: color 0.25s, translate 0.35s var(--ease-pop);
+}
+/* the hand-drawn line under a page name on hover (drawn by SiteNav.js) */
+.menu__link {
+  position: relative;
+}
+.menu__swoosh {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: -0.36em;
+  width: calc(100% + 0.08em);
+  height: 0.46em;
+  overflow: visible;
+  pointer-events: none;
+}
+.menu__swoosh path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu__link-in {
+  display: block;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu__link:hover {
+    color: var(--pink);
+    translate: 0.15em 0;
+  }
+}
+.menu__link[aria-current="page"] {
+  color: var(--pink);
+}
+.menu__link:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 4px;
+}
+
+/* the Close button inside the card: a cream pill */
+.site-header.is-open .menu-toggle {
+  background: var(--cream);
+  box-shadow: 2px 4px 0 var(--navy);
+}
+.site-header.is-open .menu-toggle:active {
+  box-shadow: 0 0 0 var(--navy);
+}

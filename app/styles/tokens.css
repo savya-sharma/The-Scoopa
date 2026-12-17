@@ -1,127 +1,113 @@
-/* Design tokens: fonts, colours, type scale, spacing, radii, layers, motion.
-   Change a value here and it updates everywhere it's used.
+/* ============================================================================
+   SCOOPA DESIGN TOKENS
+   Colour, type, space, shape, layers and motion. Everything else reads these.
 
-   Breakpoints (CSS variables can't be used inside media queries, so these
-   are written out where needed):
-     phone         max-width: 699px
-     short screen  max-height: 500px (landscape phones)
-     hover         (hover: hover), for hover-only effects
-
-   Section compositions are drawn in "design units" so they keep their exact
-   shape at any width; those units live with their sections:
-     --d  1/1920 of the page width   (styles/sections/journey.css)
-     --s  1/1100 of the Product Details stage
-     --f  1/1920 of the footer */
-
-/* ===================== Fonts (public/fonts) ===================== */
-
-/* Lilita One: chunky rounded face, for labels, badges and small accents */
-@font-face {
-  font-family: "Lilita One";
-  src: url("/fonts/LilitaOne-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-/* Bluescreens: tall, condensed poster face for the big headings */
-@font-face {
-  font-family: "Bluescreens";
-  src: url("/fonts/Bluescreens.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-/* Fredoka Condensed: soft, rounded face for body copy and UI */
-@font-face {
-  font-family: "Fredoka Condensed";
-  src: url("/fonts/Fredoka_Condensed-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Fredoka Condensed";
-  src: url("/fonts/Fredoka_Condensed-Medium.ttf") format("truetype");
-  font-weight: 500;
-  font-display: swap;
-}
+   Breakpoints (media queries can't read variables, so they're written out):
+     phone      max-width: 699px
+     tablet     700px – 1099px
+     desktop    min-width: 1100px
+     hover      (hover: hover) and (pointer: fine)  — hover-only effects
+   ========================================================================== */
 
 :root {
-  /* ----- Colour ----- */
-  --cream: #fff8e9; /* page background */
-  --blue: #102070; /* primary: text, navy fields */
-  --yellow: #ffc928;
-  --mint: #16a995;
+  /* ----- Brand palette -----
+     Cream and navy anchor everything; the four flavours are accents, each
+     with a job:
+       orange  energy, primary highlights, the hero
+       pink    joy, stickers, handwritten accents
+       teal    calm confidence, location, technical details
+       yellow  sunshine, the enquiry chapter, warm fills */
+  --cream: #fff8e9;
+  /* THE page background: every section sits on it, except Products & Flavours
+     (deliberately its own colour) */
+  --page-bg: var(--cream);
+  --navy: #102d70;
+  --pink: #f65a9a;
+  --teal: #16a995;
   --orange: #ff7138;
-  --pink: #ff4f9a;
-  --sun: #ffb524; /* Menu pill */
-  /* soft tints, for shapes behind products */
-  --pink-soft: #ffd3e4;
-  --mint-soft: #bfeadf;
-  --peach: #ffd9b8;
+  --yellow: #ffc928;
 
-  /* ----- Type families -----
-     Bluescreens is the site's one typeface: headings, body copy, labels,
-     badges and buttons all use it, except the hero headline, which keeps
-     Lilita One (--font-hero). (Fredoka Condensed is still declared above
-     but unused: point a family back at it to bring it back.) Bluescreens has a single weight, so the browser is told not
-     to fake a bold one (base.css). */
-  --font-heading: "Bluescreens", "Arial Narrow", sans-serif; /* the big headings */
-  --font-display: "Bluescreens", "Arial Narrow", sans-serif; /* labels, badges, accents */
-  --font-body: "Bluescreens", "Arial Narrow", sans-serif;
-  --font-hero: "Lilita One", "Bluescreens", sans-serif; /* the hero headline only */
+  /* supporting shades, derived from the palette */
+  --cream-deep: #fbecd0; /* panels on cream */
+  --navy-deep: #0a1f52; /* the manufacturing night */
+  --navy-soft: #2a4590;
+  --ink: var(--navy);
+  --ink-muted: rgb(16 45 112 / 0.72);
+  --line: rgb(16 45 112 / 0.16);
+  --cream-muted: rgb(255 248 233 / 0.72);
+  --cream-line: rgb(255 248 233 / 0.18);
 
-  /* ----- Type scale (fluid: phone → desktop) -----
-     The small sizes run about a fifth larger than usual: Bluescreens is very
-     narrow, so it needs the extra size to read comfortably. */
-  --text-label: clamp(0.9rem, 0.86rem + 0.12vw, 1rem); /* 14.4 → 16px */
-  --text-small: clamp(1.05rem, 1rem + 0.18vw, 1.2rem); /* 16.8 → 19.2px */
-  --text-body: clamp(1.2rem, 1.14rem + 0.3vw, 1.4rem); /* 19.2 → 22.4px */
-  --text-lead: clamp(1.35rem, 1.18rem + 0.7vw, 1.8rem); /* 21.6 → 28.8px */
-  --text-subheading: clamp(1.375rem, 1.15rem + 0.9vw, 2rem); /* 22 → 32px */
-  --text-heading: clamp(1.75rem, 1.05rem + 2.9vw, 3.5rem); /* 28 → 56px */
+  /* ----- Type families (variables come from app/fonts.js) ----- */
+  --font-display: var(--font-lilita), "Arial Rounded MT Bold", sans-serif;
+  --font-body: var(--font-fredoka), "Arial Narrow", system-ui, sans-serif;
+  --font-script: var(--font-pacifico), "Brush Script MT", cursive;
+  --font-tech: var(--font-bluescreens), "Arial Narrow", sans-serif;
 
-  /* ----- Line height ----- */
-  --leading-display: 0.95; /* huge type */
-  --leading-heading: 1.12;
-  --leading-snug: 1.25; /* subheadings, statements, short copy in shapes */
-  --leading-body: 1.55;
-  --leading-ui: 1.2; /* buttons, labels */
+  /* ----- Type scale (fluid: 360px → 1600px) ----- */
+  --fs-mega: clamp(4.4rem, 1.2rem + 13.6vw, 15.5rem); /* hero */
+  --fs-display: clamp(3rem, 1.6rem + 5.4vw, 7.25rem); /* chapter headlines */
+  --fs-h2: clamp(2.2rem, 1.4rem + 3.2vw, 4.5rem);
+  --fs-h3: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+  --fs-script: clamp(1.9rem, 1.2rem + 3vw, 4.4rem); /* Pacifico accents */
+  --fs-lead: clamp(1.25rem, 1.08rem + 0.7vw, 1.75rem);
+  --fs-body: clamp(1.08rem, 1.02rem + 0.25vw, 1.28rem);
+  --fs-small: clamp(0.95rem, 0.92rem + 0.1vw, 1.02rem);
+  --fs-label: clamp(0.95rem, 0.9rem + 0.2vw, 1.1rem); /* Bluescreens: narrow, so a touch larger */
 
-  /* ----- Letter spacing ----- */
-  --tracking-display: -0.01em;
-  --tracking-label: 0.08em; /* small uppercase labels */
+  --lh-mega: 0.84;
+  --lh-display: 0.88;
+  --lh-heading: 1;
+  --lh-snug: 1.22;
+  --lh-body: 1.5;
 
-  /* ----- Spacing ----- */
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2.5rem;
-  --space-2xl: 4rem;
-  /* page edge spacing: 1.25rem on phones, up to 3rem on desktop */
-  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --track-display: -0.005em;
+  --track-label: 0.14em;
+
+  /* ----- Space ----- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --gutter: clamp(1.25rem, 4.2vw, 4rem);
+  /* one vertical rhythm for every chapter */
+  --section-pad: clamp(6.5rem, 15vh, 12rem);
+  /* one content width for every chapter (full-bleed art may exceed it) */
+  --content-max: 1320px;
+  --text-max: 38rem;
+  --nav-h: clamp(4.25rem, 3.6rem + 2vw, 5.75rem);
+  --measure: 34ch; /* comfortable paragraph width */
 
   /* ----- Shape ----- */
+  --radius-sm: 10px;
+  --radius-md: 22px;
+  --radius-lg: 40px;
   --radius-pill: 999px;
-  /* scallops: the hero's bottom edge, Our Story's top edge, Specials' bottom edge */
-  --scallop-w: 8.75rem; /* 140px: scallop width */
-  --scallop-d: 2.75rem; /* 44px: how far the scallops reach */
+  --outline: 3px; /* the navy sticker outline */
 
-  /* ----- Shadows ----- */
-  --shadow-sticker:
-    drop-shadow(0 1px 1px rgb(16 32 112 / 0.35))
-    drop-shadow(0 8px 10px rgb(16 32 112 / 0.25));
+  /* ----- Shadow (flat, sticker-like; no soft UI shadows) ----- */
+  --shadow-pop: 0 5px 0 var(--navy);
+  --shadow-sticker: drop-shadow(0 3px 0 rgb(16 45 112 / 0.9));
+  --shadow-float: drop-shadow(0 18px 22px rgb(16 45 112 / 0.18));
 
-  /* ----- Layers (z-index) ----- */
-  --z-hero-art: 10; /* the product and the glossy "OO" */
-  --z-hero-group: 11; /* the friends, in front of the art */
-  --z-loader: 20;
-  --z-nav: 30;
-  --z-menu: 40;
-  --z-transition: 100; /* the square wipe covers everything, menu included */
+  /* ----- Layers ----- */
+  --z-path: 1;
+  --z-content: 2;
+  --z-float: 3;
+  --z-nav: 50;
+  --z-menu: 60;
+  --z-curtain: 90;
+  --z-loader: 100;
+  --z-skip: 110;
 
-  /* ----- Motion ----- */
-  --ease-bounce: cubic-bezier(0.3, 1.4, 0.5, 1);
+  /* ----- Motion (CSS side; GSAP values live in lib/motion.js) ----- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* power3.out-ish */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* back.out */
+  --dur-fast: 0.25s;
+  --dur-med: 0.5s;
 }

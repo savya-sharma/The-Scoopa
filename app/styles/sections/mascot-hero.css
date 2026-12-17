@@ -1,0 +1,37 @@
+/* ============================================================================
+   CHAPTER 1 — HERO (MascotHero.js): the wordmark in the middle of a screen,
+   the mascot crowd (components/scoopa-hero/ScoopaCrowd.jsx) all around it
+   ========================================================================== */
+.mascot-hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--page-bg);
+}
+.mascot-hero__crowd {
+  z-index: 0;
+}
+/* over the crowd, a little below the middle (the header takes the top) */
+.mascot-hero__title {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--nav-h) * 0.45 + 4svh);
+  line-height: 0;
+  pointer-events: none;
+}
+.mascot-hero__logo {
+  width: min(47vw, 960px, 92vh);
+  height: auto;
+}
+@media (max-aspect-ratio: 85 / 100) {
+  .mascot-hero__title {
+    margin-top: 0;
+  }
+  .mascot-hero__logo {
+    width: min(86vw, 560px);
+  }
+}

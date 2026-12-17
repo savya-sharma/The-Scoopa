@@ -1,31 +1,42 @@
-/* Base: reset, page defaults, shared type and utilities.
-   Section styles override these where their design calls for it.
+/* ============================================================================
+   BASE: reset, page defaults, type utilities, shared building blocks
+   ========================================================================== */
 
-   NOTE ON ANIMATION
-   Values marked "start state" in the section styles are where an animation
-   begins; animations/ moves them to their final values, so change them together. */
-
-* {
-  padding: 0;
-  margin: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-/* No visible scrollbar: the page still scrolls (wheel, trackpad, touch,
-   keyboard), smoothed by Lenis (components/layout/Experience.js) */
 html {
-  scrollbar-width: none; /* Firefox */
-  /* Bluescreens has one weight: where a style asks for a heavier one, keep
-     the real letters instead of a smeared, browser-made bold */
-  font-synthesis-weight: none;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none; /* the display faces have one weight: never fake bold */
+  background: var(--page-bg);
+  /* no visible scrollbar: the page scrolls with Lenis (SmoothScroll.js) by
+     wheel, touch and keys, and takes the full window width, with no strip
+     at the right edge */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Edge */
+/* Lenis (components/core/SmoothScroll.js) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }
 
-/* No scrolling while the loader is up; animations/hero.js removes the class after the overlay wipe */
+/* No scrolling while the loader is up (removed by lib/appState.js) */
 html.is-loading,
 html.is-loading body {
   overflow: hidden;
@@ -33,48 +44,98 @@ html.is-loading body {
 
 body {
   font-family: var(--font-body);
-  background-color: var(--cream);
-  color: var(--blue);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--page-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
 }
 
 img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
-/* Headings: no headline is ever broken with a lone word on its last line */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
 h1,
 h2,
-h3 {
+h3,
+h4 {
+  font-weight: 400;
   text-wrap: balance;
 }
 
-p,
-a {
-  color: var(--blue);
-  text-decoration: none;
-  font-size: var(--text-body);
-  font-weight: 500;
-}
-
-/* Paragraphs avoid a single orphaned word on their last line */
 p {
   text-wrap: pretty;
 }
 
-/* A heading wrapper that hugs its text, so a sticker can sit on its corner
-   (styles/ui/stickers.css). Sections may place it differently. */
-.titled {
-  position: relative;
-  width: fit-content;
-  margin-inline: auto;
+::selection {
+  background: var(--yellow);
+  color: var(--navy);
 }
 
-/* Hidden on screen, still read by screen readers and search engines */
+/* ----- Focus: always visible for keyboard users ----- */
+:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.on-dark :focus-visible,
+[data-theme="dark"] :focus-visible {
+  outline-color: var(--yellow);
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-5);
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
 .sr-only {
-  position: absolute;
+  position: absolute !important;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -82,9 +143,300 @@ p {
   white-space: nowrap;
 }
 
-/* Magnetic buttons (animations/magnet.js): the label moves a little further
-   than the button itself */
-.magnet-label {
+/* ============================================================================
+   TYPE
+   ========================================================================== */
+.t-mega,
+.t-display,
+.t-h2,
+.t-h3 {
+  font-family: var(--font-display);
+  letter-spacing: var(--track-display);
+  text-transform: uppercase;
+}
+.t-mega {
+  font-size: var(--fs-mega);
+  line-height: var(--lh-mega);
+}
+.t-display {
+  font-size: var(--fs-display);
+  line-height: var(--lh-display);
+}
+.t-h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+}
+.t-h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+}
+.t-script {
+  font-family: var(--font-script);
+  font-size: var(--fs-script);
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.t-lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-snug);
+  font-weight: 500;
+}
+.t-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.t-label {
+  font-family: var(--font-tech);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+/* a headline line that rises out of its own mask (hero, curtains) */
+/* The mask clips at its padding box. Display faces have tight line-heights
+   (0.88) but their glyphs reach ~0.14em above and below the line, so the
+   mask gets that much padding, cancelled by a negative margin so the layout
+   doesn't move. Put the font-size on the mask (or a parent), not only on its
+   child, or the em values are measured in the wrong font. */
+.line-mask {
+  display: block;
+  overflow: clip;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+.line-mask > * {
+  display: block;
+}
+
+/* SplitText output (lib/motion.js): the same breathing room on the mask
+   that does the clipping. Script lines (Pacifico) have far taller ascenders
+   and descenders, and lean, so they get more room on every side. */
+.split-line-mask {
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+}
+.t-script .split-line-mask,
+.t-script.split-line-mask {
+  padding: 0.34em 0.12em;
+  margin: -0.34em -0.12em;
+}
+/* hidden until the reveal has split it, so there's no flash of unsplit text.
+   Only when JS runs (the "js" class is set by an inline script in
+   app/layout.js) and motion is allowed: otherwise text is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    visibility: hidden;
+  }
+}
+
+/* ============================================================================
+   LAYOUT HELPERS
+   ========================================================================== */
+.section {
+  position: relative;
+  padding: var(--section-pad) var(--gutter);
+}
+.on-dark {
+  color: var(--cream);
+}
+
+/* ============================================================================
+   CONTAINER + EDITORIAL LABEL
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: calc(var(--content-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* a small editorial label above a heading ("The Scoopa story") */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65em;
+  font-family: var(--font-tech);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.eyebrow::before {
+  content: "";
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--eyebrow-dot, var(--orange));
+}
+
+/* the chapter heading pattern: label, heading, optional handwritten accent */
+.heading-block {
+  display: grid;
+  gap: var(--space-4);
+}
+.heading-block .t-script {
+  margin-top: -0.2em;
+}
+
+/* ============================================================================
+   BUTTONS
+   ========================================================================== */
+.btn {
+  --btn-bg: var(--navy);
+  --btn-ink: var(--cream);
+  --btn-fill: var(--orange);
+  --btn-fill-ink: var(--navy);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 3.4rem;
+  padding: 0.85em 1.7em;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  overflow: clip;
+  isolation: isolate;
+  cursor: pointer;
+  transition: color var(--dur-med) var(--ease-out);
+}
+/* the fill rises like a scoop being poured in */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: var(--btn-fill);
+  border-radius: 40% 40% 0 0 / 60% 60% 0 0;
+  transform: translateY(105%);
+  transition: transform 0.55s var(--ease-out), border-radius 0.55s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    color: var(--btn-fill-ink);
+  }
+  .btn:hover::before {
+    transform: translateY(0);
+    border-radius: 0;
+  }
+}
+.btn:focus-visible {
+  color: var(--btn-fill-ink);
+}
+.btn:focus-visible::before {
+  transform: translateY(0);
+  border-radius: 0;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn[disabled],
+.btn[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.btn--cream {
+  --btn-bg: var(--cream);
+  --btn-ink: var(--navy);
+  --btn-fill: var(--yellow);
+}
+.btn--outline {
+  --btn-bg: transparent;
+  --btn-ink: currentColor;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.btn__label {
   display: inline-block;
   pointer-events: none;
+}
+.btn__icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  pointer-events: none;
+}
+
+/* round icon buttons (carousel, menu) */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--cream);
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast);
+}
+.icon-btn svg {
+  width: 45%;
+  height: 45%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    transform: scale(1.08) rotate(-6deg);
+  }
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* inline arrow link */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 0.15em;
+}
+.arrow-link svg {
+  width: 1em;
+  height: 1em;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .arrow-link:hover svg {
+    transform: translateX(0.3em);
+  }
+}
+
+/* Reduced motion: no smooth scrolling, no CSS transitions beyond fades */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 404 (app/not-found.js) */
+.not-found {
+  min-height: 80vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: calc(var(--nav-h) + 4rem) var(--gutter) 6rem;
+  text-align: center;
+}
+
+/* Decorative pieces may hang past the screen edge (characters, ingredients).
+   Clip them inside <main>: clipping only on <body> doesn't stop mobile
+   browsers widening their layout viewport to fit them. */
+main {
+  overflow-x: clip;
 }

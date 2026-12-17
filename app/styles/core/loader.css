@@ -1,0 +1,163 @@
+/* The curved wipe: page transitions and the first-load loader
+   (components/core/TransitionLayer.js, Loader.js).
+
+   Three full-screen layers, back to front: pink, teal, yellow. They sweep up
+   from the bottom to cover the page, and on up off the top to reveal the
+   next one. Only transforms are animated. */
+
+.tlayer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* the whole window, the scrollbar's reserved strip included (base.css:
+     scrollbar-gutter), so no empty band shows at the right edge */
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh; /* the largest viewport: covers under mobile toolbars too */
+  z-index: var(--z-loader);
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden; /* idle: parked below the screen */
+}
+/* while a transition runs, nothing underneath can be clicked */
+.tlayer[data-active] .tlayer__layer {
+  pointer-events: auto;
+}
+
+/* a pixel of overlap top and bottom, so no hairline ever shows at an edge */
+.tlayer__layer {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: calc(100% + 2px);
+  transform: translateY(101%); /* start state: below the screen */
+  will-change: transform;
+}
+.tlayer__layer--pink {
+  background-color: var(--pink);
+}
+.tlayer__layer--teal {
+  background-color: var(--teal);
+}
+.tlayer__layer--yellow {
+  background-color: var(--yellow);
+}
+
+/* The first paint, when JS will run: the site opens covered (yellow in
+   front); GSAP's inline transforms take over from here. Without JS the
+   wipe never shows. */
+.js .tlayer[data-intro] {
+  visibility: visible;
+}
+.js .tlayer[data-intro] .tlayer__layer {
+  transform: none;
+  pointer-events: auto;
+}
+.tlayer:not([data-intro]) .tlayer__intro {
+  display: none; /* page changes show the bare wipe */
+}
+
+/* The rounded edges: one half-ellipse in the layer's colour, the same curve
+   both ways. Flat (scaleY 0) at rest; stretched while the layer moves. */
+.tlayer__cap,
+.tlayer__cap-top {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 22vh;
+  background-color: inherit;
+  transform: scaleY(0);
+  will-change: transform;
+}
+/* the trailing end hangs from the bottom edge as the layer lifts off */
+.tlayer__cap {
+  top: calc(100% - 1px);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: 50% 0;
+}
+/* the leading edge: the same curve on top, as the layer sweeps up */
+.tlayer__cap-top {
+  bottom: calc(100% - 1px);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- the loader: logo, count and bar, on the yellow layer ---------- */
+
+/* the visible screen on the yellow layer, riding with it */
+.tlayer__stage {
+  --bar-h: clamp(1rem, 2.2vh, 1.75rem);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+.tlayer__mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.tlayer__logo {
+  position: relative;
+  width: clamp(220px, 34vw, 460px);
+}
+.tlayer__logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* a drop falling from the bottom of the yellow O's drip */
+.tlayer__drop {
+  position: absolute;
+  left: 56.6%;
+  top: 80%;
+  width: 14px;
+  height: 18px;
+  margin-left: -7px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: var(--cream);
+  border: 2.5px solid var(--navy);
+  opacity: 0;
+  transform-origin: 50% 0;
+}
+
+/* the count, bottom-left, just above the bar */
+.tlayer__count {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--bar-h) + 0.75rem);
+  display: flex;
+  align-items: baseline;
+  gap: 0.05em;
+  font-family: var(--font-tech);
+  font-size: 4rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--navy);
+}
+.tlayer__count-unit {
+  font-size: 0.5em;
+}
+/* the bar: full width along the bottom; the fill grows from the left */
+.tlayer__bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--bar-h);
+  background-color: rgb(16 45 112 / 0.14);
+}
+.tlayer__bar-fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--navy);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}

@@ -1,0 +1,250 @@
+/* ============================================================================
+   CHAPTER 07 — SAY HELLO (Enquiry.js, EnquiryForm.js)
+   ========================================================================== */
+
+.enquiry {
+  padding-block: var(--section-pad);
+  background: var(--page-bg);
+  color: var(--navy);
+}
+.enquiry__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: var(--space-8) clamp(2rem, 7vw, 7rem);
+  align-items: start;
+}
+.enquiry__title {
+  max-width: 11ch;
+}
+.enquiry__text {
+  max-width: 30ch;
+}
+.enquiry__contact {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-weight: 500;
+}
+.enquiry__contact a {
+  border-bottom: 2px solid currentColor;
+}
+
+/* ------------------------------------------------------------------ form */
+.enquiry__form-wrap {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+}
+.enquiry-form__set {
+  border: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+.enquiry-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.field {
+  position: relative;
+  padding-top: 1.2rem;
+}
+.field__input {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0 0.7rem;
+  border: 0;
+  border-bottom: 2.5px solid var(--navy);
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  color: var(--navy);
+  outline: none;
+}
+.field--area .field__input {
+  resize: vertical;
+  min-height: 9rem;
+  line-height: 1.4;
+}
+.field__label {
+  position: absolute;
+  left: 0;
+  top: 1.85rem;
+  font-size: var(--fs-lead);
+  color: var(--ink-muted);
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.35s var(--ease-out), color 0.3s;
+}
+.field__optional {
+  font-size: 0.8em;
+}
+/* the label floats up once the field is focused or filled */
+.field__input:focus + .field__label,
+.field__input:not(:placeholder-shown) + .field__label {
+  transform: translateY(-1.6rem) scale(0.68);
+  color: var(--navy);
+}
+.field__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--pink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+.field--area .field__line {
+  bottom: 6px;
+}
+.field__input:focus ~ .field__line {
+  transform: scaleX(1);
+}
+.field__input:focus-visible {
+  outline: none;
+}
+.field__error {
+  margin-top: 0.45rem;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: #a3123f;
+}
+.field__error::before {
+  content: "✕ ";
+}
+.has-error .field__input {
+  border-bottom-color: #a3123f;
+}
+
+.choice {
+  border: 0;
+}
+.choice__legend {
+  margin-bottom: var(--space-3);
+  font-weight: 500;
+}
+.choice__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.choice__pill {
+  position: relative;
+  cursor: pointer;
+}
+.choice__pill input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.choice__pill span {
+  display: inline-block;
+  padding: 0.6em 1.1em;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 2px var(--navy);
+  font-weight: 500;
+  transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ease-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .choice__pill:hover span {
+    transform: rotate(-3deg);
+  }
+}
+.choice__pill input:checked + span {
+  background: var(--navy);
+  color: var(--cream);
+  transform: rotate(-3deg) scale(1.04);
+}
+.choice__pill input:focus-visible + span {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+.choice.has-error .choice__pill span {
+  box-shadow: inset 0 0 0 2px #a3123f;
+}
+
+.enquiry-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.enquiry-form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-3);
+}
+.enquiry-form__submit {
+  --btn-fill: var(--pink);
+  min-height: 4rem;
+  padding-inline: 2.2em;
+  font-size: var(--fs-lead);
+}
+.enquiry-form__privacy {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  max-width: 28ch;
+}
+
+.scoop-spinner {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  animation: slow-spin 0.7s linear infinite;
+}
+
+.enquiry-panel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+  padding: var(--space-7);
+  border-radius: var(--radius-lg);
+  background: var(--cream);
+  box-shadow: 0 0 0 3px var(--navy), 12px 12px 0 3px var(--navy);
+  outline: none;
+}
+.enquiry-panel__icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--teal);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 2rem;
+}
+.enquiry-panel__icon svg {
+  width: 55%;
+  height: 55%;
+}
+.enquiry-panel--error .enquiry-panel__icon,
+.enquiry-panel--notConfigured .enquiry-panel__icon {
+  background: var(--orange);
+  color: var(--navy);
+}
+
+@media (max-width: 899px) {
+  .enquiry__inner {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .enquiry-form__row {
+    grid-template-columns: 1fr;
+  }
+  .enquiry-panel {
+    padding: var(--space-6);
+  }
+}

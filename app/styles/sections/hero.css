@@ -1,309 +1,330 @@
-/* Hero and loader — markup: components/sections/Hero.js · motion: animations/hero.js */
+/* ============================================================================
+   CHAPTER 1 — HERO (Hero.js): "A little scoop of happiness."
+   The headline above, the illustrated scene below it, ribbons reaching in
+   from the edges, pills floating around the scene.
+   ========================================================================== */
 
-/* ===================== Hero ===================== */
-
-/* An orange stage. Everything is placed in vw from these values, so the
-   composition keeps its proportions at any width; phones re-set them below.
-   The "OO" hangs on below the hero (--hero-h) into the next section. */
 .hero {
-  --hero-h: 73vw;
-  --title-top: 13.5vw; /* the headline's top */
-  --title-size: 9.1vw; /* two lines, centred */
-  --squiggle-top: 13vw; /* the wavy side lines */
-  --squiggle-w: 7.4vw;
-  --band-top: 40vw; /* the curving yellow band (its SVG box: 100 × 30 units) */
-  --group-w: 47vw; /* the friends, in the lower left */
-  --group-left: 5vw;
-  --group-top: 37vw;
-  --oo-w: 36vw; /* the glossy "OO", under the friends */
-  --oo-left: 11.6vw;
-  --oo-top: 52.5vw;
+  /* the window onto the scene, in its viewBox units (1200 × 620): the
+     empty margins are left out, phones crop in closer (see the bottom).
+     The SVG is not clipped to it: characters walk in from beyond. */
+  --vx: 150;
+  --vy: 110;
+  --vw: 900;
+  --vh: 500;
+  --hs-ink: #2b2420;
   position: relative;
-  width: 100%;
-  height: var(--hero-h);
-  background-color: var(--orange);
-  overflow-x: clip; /* the side lines and the band run off the edges */
-  z-index: 2; /* above the next section, which the "OO" hangs into */
+  min-height: max(100svh, 600px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  padding: calc(var(--nav-h) + clamp(0.25rem, 2vh, 1.75rem)) var(--gutter) clamp(1.25rem, 4vh, 2.75rem);
+  overflow: clip;
+  isolation: isolate;
 }
 
-/*
-  Stacking order, back to front:
-  1  the headline
-  2  the wavy side lines
-  3  the text stickers
-  5  the yellow band
-  10 the "OO"
-  11 the friends, in front of the "OO"
-  20 loader overlay (the concentric circles; covers everything while loading)
-*/
-
-/* ---------- The headline ---------- */
-
-/* Two centred lines in Lilita One, the chunky rounded display face (the one
-   place it's kept: the rest of the site is Bluescreens). Each letter rises
-   out of its line's mask (animations/hero.js). */
-.hero-title {
-  position: absolute;
-  top: var(--title-top);
-  left: 0;
-  right: 0;
+/* ------------------------------------------------------------- the copy */
+.hero__copy {
+  position: relative;
+  z-index: 2;
   display: grid;
   justify-items: center;
-  font-family: var(--font-hero);
-  font-size: var(--title-size);
+  gap: clamp(0.4rem, 1.4vh, 0.9rem);
+  text-align: center;
+}
+.hero__byline {
+  --eyebrow-dot: var(--pink);
+}
+.hero__title {
+  max-width: 15ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 0.6rem + 5.3vw, 6.6rem);
   font-weight: 400;
-  line-height: 0.98;
-  letter-spacing: 0.01em;
-  color: var(--cream);
-  white-space: nowrap;
-  z-index: 1;
-  pointer-events: none;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--navy);
 }
-
-/* one line: the mask its letters rise out of */
-.hero-title-line {
-  display: flex;
-  gap: 0.24em; /* the space between the words */
-  overflow: hidden;
-  padding-block: 0.04em 0.02em;
+.hero__line {
+  display: block;
 }
-
-.hero-title-word {
-  display: flex;
-}
-
-.hero-title-char {
+.hero__accent {
+  position: relative;
   display: inline-block;
-  transform: translateY(110%); /* start state */
-  will-change: transform;
+  font-style: normal;
+  color: var(--pink);
 }
-
-/* ---------- The text stickers over the headline ---------- */
-
-/* Small navy pills with a thin cream edge, each centred on its point
-   (offsets from the headline's top, so they follow it on phones). Tilted
-   by --rot: animations/hero.js pops them on to it (GSAP owns their transform) */
-.hero-tag {
+.hero__underline {
   position: absolute;
-  left: var(--x);
-  top: calc(var(--title-top) + var(--y));
-  translate: -50% -50%;
-  padding: 0.7em 2em 0.6em;
-  font-family: var(--font-display);
-  font-size: clamp(0.6rem, 1.25vw, 1.2rem);
-  line-height: 1;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--cream);
-  background-color: var(--bg, var(--blue));
-  border: 2px solid rgb(255 248 233 / 0.85);
-  border-radius: 999px;
-  box-shadow: 0 4px 10px rgb(16 32 112 / 0.25);
-  z-index: 3;
-  pointer-events: none;
-  transform: scale(0); /* start state: pops on (animations/hero.js) */
-}
-
-/* Each its own colour (--bg) and resting tilt (--rot); once on, each
-   wobbles a few degrees either side of its tilt (animations/hero.js) */
-
-/* by "THE", over its lower half: navy */
-.hero-tag--1 {
-  --x: 15.7vw;
-  --y: 8.8vw;
-  --rot: -12deg;
-  --bg: var(--blue);
-}
-
-/* above the end of the first line: pink */
-.hero-tag--2 {
-  --x: 85.8vw;
-  --y: 0.5vw;
-  --rot: -8deg;
-  --bg: var(--pink);
-}
-
-/* under the "Y" of "CREAMY": mint */
-.hero-tag--3 {
-  --x: 56.8vw;
-  --y: 18.8vw;
-  --rot: 7deg;
-  --bg: var(--mint);
-}
-
-/* ---------- The wavy double lines at the sides ---------- */
-
-/* Yellow, running off the screen edge; drawn along their length
-   (stroke-dashoffset, animations/hero.js) */
-.hero-squiggle {
-  position: absolute;
-  top: var(--squiggle-top);
-  width: var(--squiggle-w);
-  height: auto;
-  aspect-ratio: 80 / 250;
+  left: -3%;
+  bottom: -0.1em;
+  width: 106%;
+  height: 0.2em;
   overflow: visible;
-  z-index: 2;
   pointer-events: none;
 }
-
-.hero-squiggle--left {
-  left: -1.5vw;
-}
-
-/* the same lines, mirrored */
-.hero-squiggle--right {
-  right: -1.5vw;
-  scale: -1 1;
-}
-
-.hero-squiggle-line {
+.hero__underline path {
   fill: none;
-  stroke: var(--yellow);
-  stroke-width: 4.5;
+  stroke: var(--hs-ink);
+  stroke-width: 4;
   stroke-linecap: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1; /* start state: undrawn */
+  vector-effect: non-scaling-stroke;
+}
+.hero__tagline {
+  font-size: clamp(1.35rem, 1rem + 1.3vw, 2.2rem);
+  color: var(--pink);
 }
 
-/* ---------- The curving yellow band and its marquee ---------- */
-
-/* Full width; its path dips down behind the friends and rises to the right.
-   The words run along it endlessly (startOffset, animations/hero.js). */
-.hero-band {
-  position: absolute;
-  left: 0;
-  top: var(--band-top);
+/* ------------------------------------------------------------- the scene */
+/* the stage fills the rest of the screen; the scene is the largest box of
+   the window's proportions that fits it, sitting on its floor */
+.hero__stage {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
   width: 100%;
+  min-height: 0;
+  display: grid;
+  container-type: size;
+}
+.hero__scene {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  width: min(100cqw, 100cqh * var(--vw) / var(--vh), 1180px);
+  aspect-ratio: var(--vw) / var(--vh);
+}
+.hero-scene {
+  display: block;
+  /* the whole scene, placed so the window shows through the box */
+  width: calc(1200 / var(--vw) * 100%);
+  max-width: none;
   height: auto;
-  aspect-ratio: 100 / 30;
+  margin-left: calc(var(--vx) / var(--vw) * -100%);
+  margin-top: calc(var(--vy) / var(--vw) * -100%);
   overflow: visible;
-  z-index: 5;
-  pointer-events: none;
-  opacity: 0; /* start state */
+  /* the ink line: inherited, so a shape's own stroke colour still wins */
+  stroke: var(--hs-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-
-.hero-band-stroke {
+.hero-scene .l {
   fill: none;
-  stroke: var(--yellow);
-  stroke-width: 6.2; /* the band's thickness, in % of the hero's width */
+  stroke-width: 2.2;
 }
-
-.hero-band-text {
+.hero-scene .l.b {
+  stroke-width: 2.8;
+}
+.hero-scene .strap {
+  stroke-width: 4;
+}
+.hero-scene .n {
+  stroke: none;
+}
+.hero-scene .hs-ground {
+  stroke-width: 2.4;
+}
+.hero-scene .hs-trail {
+  stroke-width: 3;
+}
+.hero-scene .sprinkle {
+  stroke-width: 1.6;
+}
+.hs-brand {
+  stroke: none;
   font-family: var(--font-display);
-  font-size: 3.3px; /* in viewBox units: % of the hero's width */
-  letter-spacing: 0.02em;
-  fill: var(--cream);
+  font-size: 30px;
+  letter-spacing: 0.04em;
+}
+/* the interactive bits: the scoop and the two characters */
+.hs-scoop,
+.hs-hit {
+  cursor: pointer;
+  outline: none;
+}
+.hs-hit rect {
+  fill: transparent;
+  stroke: none;
+}
+.hs-scoop:focus-visible,
+.hs-hit:focus-visible rect {
+  outline: 3px dashed var(--navy);
+  outline-offset: 6px;
 }
 
-/* ---------- Loader: three concentric circles (animated by animations/hero.js) ----------
-   A blank cream screen; from its centre three circles grow in turn, each
-   until it covers the screen: orange, then teal, then navy. Finally a
-   circular opening grows from the centre to reveal the hero. */
-.hero-overlay {
-  --loader-navy: #102d70;
-  --loader-teal: #16a995;
-  --loader-orange: #ff6b35;
-  --hole: -1px; /* radius of the opening onto the hero (animated) */
-  position: fixed;
+/* ------------------------------------------------------------- the pills */
+.hero-labels {
+  position: absolute;
   inset: 0;
-  z-index: var(--z-loader);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.hero-label {
+  position: absolute;
+  left: calc((var(--x) - var(--vx)) / var(--vw) * 100%);
+  top: calc((var(--y) - var(--vy)) / var(--vh) * 100%);
+  translate: -50% -50%;
+  rotate: var(--r);
+}
+.hero-label__in {
+  display: block;
+  padding: 0.42em 1em 0.5em;
+  border: 2.5px solid var(--hs-ink);
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  box-shadow: 0 3px 0 var(--hs-ink);
+  font-family: var(--font-body);
+  font-size: clamp(0.82rem, 0.7rem + 0.4vw, 1.08rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--hs-ink);
+}
+.hero-label--pink .hero-label__in {
+  background: var(--pink);
+  color: var(--cream);
+}
+.hero-label--teal .hero-label__in {
+  background: var(--teal);
+  color: var(--cream);
+}
+.hero-label--yellow .hero-label__in {
+  background: var(--yellow);
+}
+
+/* ------------------------------------------------------------- the ribbons */
+.hero-strokes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-strokes__side {
+  position: absolute;
+  top: 50%;
+  height: min(112svh, 1040px);
+  width: auto;
+  aspect-ratio: 400 / 1000;
+  translate: 0 -50%;
+  overflow: visible;
+}
+.hero-strokes__side--left {
+  left: calc(-1 * clamp(30px, 4vw, 80px));
+}
+.hero-strokes__side--right {
+  right: calc(-1 * clamp(30px, 4vw, 80px));
+}
+.hero-stroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ------------------------------------------------------------- scroll cue */
+.hero__cue {
+  position: absolute;
+  z-index: 2;
+  right: var(--gutter);
+  bottom: clamp(1.25rem, 4vh, 2.75rem);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-tech);
+  font-size: 0.85rem;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+.hero__cue-line {
+  position: relative;
+  width: 2px;
+  height: 44px;
   overflow: hidden;
-  background-color: var(--cream);
-  -webkit-mask: radial-gradient(circle at 50% 50%, #0000 var(--hole), #000 calc(var(--hole) + 1px));
-  mask: radial-gradient(circle at 50% 50%, #0000 var(--hole), #000 calc(var(--hole) + 1px));
+  background: var(--line);
 }
-
-/* Each circle is centred by position (not translate, which GSAP's scaling
-   would interfere with), so all three share exactly one centre.
-   --size: the outer circle's diameter; the others are proportions of it. */
-.loader-circle {
-  --size: min(52vmin, 26rem);
-  --d: var(--size); /* this circle's diameter */
+.hero__cue-line::after {
+  content: "";
   position: absolute;
-  left: calc(50% - var(--d) / 2);
-  top: calc(50% - var(--d) / 2);
-  width: var(--d);
-  height: var(--d);
-  border-radius: 50%;
-  transform-origin: 50% 50%;
-  transform: scale(0); /* start state: grows from the centre */
-  will-change: transform;
+  inset: 0;
+  background: var(--navy);
+  animation: cue 1.8s var(--ease-in-out) infinite;
+}
+@keyframes cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
 }
 
-.loader-circle--orange {
-  background-color: var(--loader-orange);
+/* tall tablets: a taller window onto the scene, centred in the space left */
+@media (min-width: 700px) and (max-aspect-ratio: 4 / 5) {
+  .hero {
+    --vx: 190;
+    --vw: 860;
+    --vy: 30;
+    --vh: 580;
+  }
+  .hero__scene {
+    align-self: center;
+  }
 }
 
-.loader-circle--teal {
-  --d: calc(var(--size) * 0.68);
-  background-color: var(--loader-teal);
+/* tablets: a little less room either side */
+@media (max-width: 1024px) {
+  .hero-strokes__side {
+    height: min(90svh, 860px);
+  }
 }
 
-.loader-circle--navy {
-  --d: calc(var(--size) * 0.38);
-  background-color: var(--loader-navy);
-}
-
-/* ---------- The friends and the "OO" ---------- */
-
-/* The glossy "OO", in the lower left, hanging below the hero into the next
-   section */
-.hero-oo {
-  position: absolute;
-  top: var(--oo-top);
-  left: var(--oo-left);
-  width: var(--oo-w);
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: var(--z-hero-art);
-  opacity: 0; /* start state */
-  transform: translateY(40%); /* start state */
-  will-change: transform, opacity;
-}
-
-/* The friends, sitting on the "OO" */
-.hero-group {
-  position: absolute;
-  top: var(--group-top);
-  left: var(--group-left);
-  width: var(--group-w);
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: var(--z-hero-group);
-  opacity: 0; /* start state */
-  transform: translateY(40%); /* start state */
-  will-change: transform, opacity;
-}
-
-/* ===================== Phones ===================== */
-
-/* Taller, so each part gets room: the headline under the header, then the
-   friends (nearly full width, centred) on the "OO", the band behind them */
+/* phones: recomposed, not shrunk: the window closes in on the characters
+   (units 372 → 902, with room above for the pills), the scene runs edge to
+   edge and sits in the middle of the space left; fewer, quieter ribbons */
 @media (max-width: 699px) {
   .hero {
-    --hero-h: 150vw;
-    --title-top: 30vw;
-    --title-size: 9.6vw; /* the first line just fits the width */
-    --squiggle-top: 24vw;
-    --squiggle-w: 9vw;
-    --band-top: 78vw;
-    --group-w: 96vw;
-    --group-left: 2vw;
-    --group-top: 66vw;
-    --oo-w: 62vw;
-    --oo-left: 18vw;
-    --oo-top: 113vw;
+    --vx: 372;
+    --vw: 530;
+    --vy: 60;
+    --vh: 550;
+    min-height: max(100svh, 560px);
   }
-
-  /* the end sticker pulled in from the screen edge, and up off "FRESH" */
-  .hero-tag--2 {
-    --x: 80vw;
-    --y: -4vw;
+  .hero__title {
+    font-size: clamp(2.6rem, 0.8rem + 9vw, 4rem);
   }
-
-  .hero-tag {
-    font-size: 0.6rem;
+  .hero__stage {
+    justify-self: stretch;
+    width: auto;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .hero__scene {
+    align-self: center;
+  }
+  .hero-label {
+    left: calc((var(--mx) - var(--vx)) / var(--vw) * 100%);
+    top: calc((var(--my) - var(--vy)) / var(--vh) * 100%);
+  }
+  .hero-label--wide {
+    display: none;
+  }
+  .hero-strokes__side {
+    top: 30%;
+    height: 56svh;
+    opacity: 0.55;
+  }
+  .hero-strokes__side--left {
+    left: -70px;
+  }
+  .hero-strokes__side--right {
+    right: -70px;
+  }
+  .hero-stroke[data-extra] {
+    display: none;
+  }
+  .hero__cue {
+    display: none;
   }
 }

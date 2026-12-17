@@ -1,0 +1,508 @@
+/* ============================================================================
+   A PRODUCT'S OWN PAGE (ProductExperience.js) + THE FLYING BOX (ProductFlight.js)
+   The box's place at the top of the page is set by two variables, shared by
+   the page and the flight's probe, so the flying box knows where to land
+   before the page exists:
+     --pdp-box  the box slot's size     --pdp-cy  the slot's centre (from the top)
+   ========================================================================== */
+
+:root {
+  --pdp-box: min(84svh, 100vw, 920px);
+  --pdp-cy: 69svh;
+}
+@media (max-width: 699px) {
+  :root {
+    --pdp-box: min(122vw, 64svh);
+    --pdp-cy: 63svh;
+  }
+}
+
+/* the slider's, the flying and the page's boxes are drawn identically */
+.pdp__box-slot .pack,
+.flight__box .pack {
+  --u: 70cqmin;
+}
+
+/* ------------------------------------------------------------ the flight */
+.flight {
+  position: fixed;
+  inset: 0;
+  /* under the navigation, above everything else */
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
+  visibility: hidden;
+}
+.flight.is-active {
+  visibility: visible;
+  pointer-events: auto; /* nothing underneath is clickable mid-flight */
+}
+.flight__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  opacity: 0;
+}
+.flight__box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.flight__float {
+  position: absolute;
+  inset: 0;
+}
+.flight__probe {
+  position: fixed;
+  left: calc(50% - var(--pdp-box) / 2);
+  top: calc(var(--pdp-cy) - var(--pdp-box) / 2);
+  width: var(--pdp-box);
+  height: var(--pdp-box);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- the page */
+.pdp {
+  --accent: var(--orange);
+  position: relative;
+  background: var(--cream);
+}
+.pdp__scroll {
+  position: relative;
+  z-index: 1;
+}
+.pdp__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.pdp__spacer {
+  height: 160svh; /* = the scroll timeline's 160 units: A, B and a short hold */
+}
+
+/* the flavour's name: huge, condensed, across the upper middle */
+.pdp__title {
+  position: absolute;
+  inset: calc(var(--nav-h) + 1svh) 0 auto;
+  z-index: 1;
+  margin: 0;
+  padding-inline: var(--gutter);
+  font-family: var(--font-tech);
+  font-weight: 400;
+  /* sized by its longest word (--chars), capped by the screen's height */
+  font-size: min(calc(90vw / (var(--chars) * 0.5)), 23svh, 16rem);
+  line-height: 0.84;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--accent);
+  transform-origin: 50% 50%;
+}
+.pdp__title-text {
+  display: block;
+}
+.pdp__word-mask {
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+/* the box (moved by the scroll timeline: .pdp__box-move) */
+.pdp__box-slot {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - var(--pdp-box) / 2);
+  top: calc(var(--pdp-cy) - var(--pdp-box) / 2);
+  width: var(--pdp-box);
+  height: var(--pdp-box);
+  pointer-events: none;
+}
+.pdp__box-move,
+.pdp__box-float {
+  position: absolute;
+  inset: 0;
+}
+.pdp__box-slot .product-viewer {
+  height: 100%;
+}
+
+/* the two small texts either side of the box */
+.pdp__aside {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pdp-cy) - 16svh);
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 0.85rem + 1.1vw, 2rem);
+  line-height: 1.1;
+  color: var(--navy);
+}
+.pdp__aside span {
+  display: block;
+}
+.pdp__aside--left {
+  left: calc(var(--gutter) * 1.5);
+}
+.pdp__aside--right {
+  right: calc(var(--gutter) * 1.5);
+  text-align: right;
+}
+
+.pdp__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.6em 1.15em 0.6em 0.9em;
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: inset 0 0 0 2.5px var(--navy), 0 4px 0 var(--navy);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-small);
+  transition: transform 0.3s var(--ease-pop), box-shadow 0.3s;
+}
+.pdp__stage > .pdp__back {
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  bottom: clamp(1.25rem, 4svh, 2.5rem);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pdp__back:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2.5px var(--navy), 0 6px 0 var(--navy);
+  }
+}
+.pdp__back:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2.5px var(--navy), 0 2px 0 var(--navy);
+}
+
+.pdp__cue {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: clamp(1.75rem, 5svh, 3rem);
+  font-family: var(--font-tech);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pdp__cue-in {
+  display: block;
+}
+
+/* ------------------------------------------------------------ the details */
+/* below the stage, once it has scrolled away: one cream card over the burst */
+.pdp__info {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-8);
+  width: min(100% - 2 * var(--gutter), 48rem);
+  margin: 0 auto;
+  padding: var(--space-8) clamp(var(--space-5), 4vw, var(--space-8));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--cream);
+  box-shadow: 0 -2px 0 var(--line);
+  color: var(--navy);
+}
+.pdp__kicker {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-tech);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pdp__lead {
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: var(--track-display);
+}
+.pdp__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.pdp__notes li {
+  padding: 0.3em 0.9em;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+  font-weight: 500;
+}
+.pdp__photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--cream-deep);
+}
+.pdp__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.pdp__photo-note {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  padding: 0.25em 0.7em;
+  border-radius: var(--radius-pill);
+  background: rgb(255 248 233 / 0.85);
+  font-size: 0.85rem;
+}
+.pdp__facts,
+.pdp__pack-list {
+  display: grid;
+  margin: 0;
+}
+.pdp__facts > div,
+.pdp__pack-list > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) 1.2fr;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 2px solid var(--line);
+}
+.pdp__facts > div:last-child,
+.pdp__pack-list > div:last-child {
+  border-bottom: 2px solid var(--line);
+}
+.pdp__facts dt,
+.pdp__pack-list dt {
+  font-family: var(--font-tech);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pdp__facts dd,
+.pdp__pack-list dd {
+  margin: 0;
+  font-weight: 500;
+}
+.pdp__pack {
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--cream-deep);
+}
+.pdp__pack-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1;
+}
+.pdp__pack-text {
+  margin-block: var(--space-3) var(--space-5);
+  color: var(--ink-muted);
+}
+.pdp__nutrition {
+  width: 100%;
+  margin-top: var(--space-5);
+  border-collapse: collapse;
+}
+.pdp__nutrition caption {
+  text-align: left;
+  font-family: var(--font-tech);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-bottom: var(--space-2);
+}
+.pdp__nutrition th,
+.pdp__nutrition td {
+  padding-block: 0.4em;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+.pdp__nutrition td {
+  text-align: right;
+}
+.pdp__cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+.pdp__button {
+  display: inline-block;
+  padding: 0.85em 1.6em;
+  border-radius: var(--radius-pill);
+  background: var(--navy);
+  color: var(--cream);
+  font-weight: 500;
+  font-size: var(--fs-body);
+  box-shadow: 0 5px 0 var(--accent);
+  transition: transform 0.3s var(--ease-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pdp__button:hover {
+    transform: translateY(-2px);
+  }
+}
+.pdp__disclaimer {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------- more flavours / back */
+.pdp__more {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-8) var(--section-pad);
+  border-top: 2px solid var(--line);
+  color: var(--navy);
+}
+.pdp__more-link {
+  display: grid;
+  gap: var(--space-1);
+}
+.pdp__more-link--next {
+  justify-items: end;
+  text-align: right;
+}
+.pdp__more-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-tech);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pdp__more-name {
+  font-family: var(--font-tech);
+  font-size: var(--fs-h3);
+  line-height: 1;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pdp__more-link:hover .pdp__more-name {
+    color: var(--accent);
+  }
+}
+
+/* ---------------------------------------------------------- smaller screens */
+@media (max-width: 999px) {
+  .pdp__info {
+    width: auto;
+    gap: var(--space-7);
+    padding: var(--space-7) var(--gutter);
+  }
+  .pdp__panel {
+    max-width: 40rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+@media (max-width: 699px) {
+  .pdp__title {
+    font-size: min(calc(88vw / (var(--chars) * 0.5)), 18svh);
+  }
+  .pdp__aside {
+    top: auto;
+    bottom: calc(clamp(1.25rem, 4svh, 2.5rem) + 3.6rem);
+    font-size: 1rem;
+  }
+  .pdp__aside--left,
+  .pdp__aside--right {
+    inset-inline: var(--gutter) auto;
+  }
+  .pdp__aside--right {
+    inset-inline: auto var(--gutter);
+  }
+  .pdp__cue {
+    display: none;
+  }
+  .pdp__more {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pdp__back--more {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+/* reduced motion: no scroll choreography, so no scroll room for it */
+@media (prefers-reduced-motion: reduce) {
+  .pdp__spacer {
+    display: none;
+  }
+  .pdp__stage {
+    position: relative;
+  }
+}
+
+/* ------------------------------------------------------ the radial burst
+   (components/ui/RadialBurst.js) behind the stage and the details: two tones
+   of the flavour's own colour, centred on the box and turning slowly. Its
+   layer spans .pdp__top; the burst itself sticks to the screen inside it. */
+.pdp__top {
+  position: relative;
+}
+.pdp__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.pdp__burst,
+.flight__burst {
+  --burst-a: color-mix(in oklab, var(--accent) 34%, #fff4d6);
+  --burst-b: color-mix(in oklab, var(--accent) 56%, #fff4d6);
+  /* where supported: the flavour's own hue at full strength, just lightened, so the burst stays vivid */
+  --burst-a: oklch(from var(--accent) 0.93 calc(c * 0.75) h);
+  --burst-b: oklch(from var(--accent) 0.84 calc(c * 1.05) h);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.pdp__burst .radial-burst__svg,
+.flight__burst .radial-burst__svg {
+  position: absolute;
+  /* a square much larger than the screen, centred on the box, so it covers every corner while it turns */
+  width: 260vmax;
+  max-width: none; /* the global svg { max-width: 100% } would squash it */
+  max-height: none;
+  height: 260vmax;
+  left: calc(50% - 130vmax);
+  top: calc(var(--pdp-cy) - 130vmax);
+  animation: pdp-burst-in 0.9s var(--ease-pop, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+    pdp-burst-spin 90s linear var(--burst-phase, 0s) infinite; /* 90s = BURST_TURN_MS */
+}
+/* arriving by flight: the flight's backdrop already shows this burst, so the page's is simply there */
+.pdp__burst.is-handed-over .radial-burst__svg,
+.flight__burst .radial-burst__svg {
+  animation: pdp-burst-spin 90s linear var(--burst-phase, 0s) infinite;
+}
+/* the flight's burst fills the fixed flight layer */
+.flight__burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+@keyframes pdp-burst-in {
+  from { opacity: 0; scale: 0.6; }
+}
+@keyframes pdp-burst-spin {
+  to { rotate: 1turn; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp__burst .radial-burst__svg,
+  .flight__burst .radial-burst__svg { animation: none; }
+}

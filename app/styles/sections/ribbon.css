@@ -1,0 +1,44 @@
+/* ============================================================================
+   THE RIBBON (RibbonMarquee.js) — between the hero and the story: a giant
+   orange ribbon arcing across a blush band, type running along it.
+   ========================================================================== */
+
+.ribbon-band {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1920 / 600;
+  min-height: 260px;
+  max-height: 640px;
+  overflow: clip;
+  background: var(--page-bg);
+}
+.ribbon-band__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: hidden;
+}
+.ribbon-band__ribbon {
+  fill: none;
+  stroke: var(--orange);
+  stroke-linecap: round; /* a rounded end while it draws in */
+}
+.ribbon-band__type {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  white-space: pre;
+  fill: var(--cream);
+}
+.ribbon-band__dot {
+  font-size: 0.6em;
+}
+
+/* phones: a taller band, so the ribbon (cropped at the sides) and its type
+   stay big */
+@media (max-width: 699px) {
+  .ribbon-band {
+    min-height: 340px;
+  }
+}

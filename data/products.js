@@ -1,63 +1,203 @@
-// Product data: the flavour lineup and the product image.
-// Images live in public/ (see ASSET-MAP.md); size = the image's pixel size.
+// ============================================================================
+// SCOOPA PRODUCTS — the two product families and their products.
+// Used by the homepage Products chapter and the /products page.
+// ============================================================================
+// ⚠️ TEMPORARY DEMONSTRATION CONTENT.
+// • The two families (Bulk / Milk-based) come from the client brief.
+// • The flavour names are the ones already in the project's original data;
+//   which flavour sits in which family is a placeholder: confirm the real
+//   range with the client.
+// • Descriptions are placeholder copy. No ingredient, nutrition or dietary
+//   claim is made anywhere.
+// • Packaging: a tall rectangular Scoopa box (taller than it is wide), drawn
+//   in 3D by components/product/PackBox.js with the temporary wrapper artwork
+//   (public/packaging/scoopa-wrapper.webp, from the approved reference via
+//   scripts/extract-wrapper.mjs) on front and back, and printed-style product
+//   panels on the sides, filled from the data below.
+//
+// Replacing with real packaging, per product (or for all, in PACK):
+//   pack.art     front/back wrapper artwork { front, back } — image paths,
+//                portrait, at the box's front proportions (0.62 : 1)
+//   pack.band    show the editable bottom band over the art (false once the
+//                real artwork carries its own product text)
+//   pack.details the side panels (see PACK.details for the fields)
+//   pack.image   a single packaging render instead of the 3D box
+//   pack.sequence  optional 360° frames (array of image paths)
+//
+// Each product's own page (/products/[slug], ProductExperience.js) also reads:
+//   accent       the colour of its big flavour name (needs to read on cream)
+//   editorial    optional { left: [lines], right: [lines] }: the two small
+//                texts either side of the box. Default: the family and pack
+//                size on the left, productPage.asideRight (content.js) on the
+//                right. ⚠️ Don't state an origin, ingredient or certification
+//                here until it is confirmed.
+//   model        a GLB/GLTF box model:
+//                { src: "/models/x.glb", scale, position: [x,y,z],
+//                  rotation: [x,y,z], camera: { position, fov }, floorY }
+//                See components/product/ProductModelViewer.js
+// ============================================================================
 
-// The flavour slider, in order.
-// name: shown under the bowl · alt: describes the photo for screen readers
-export const flavours = [
-  { name: "Alphonso Mango", alt: "A bowl of Alphonso Mango ice cream", img: "/flavours/web/flavour1.webp", size: [500, 500] },
-  { name: "Butter Scotch", alt: "A bowl of Butter Scotch ice cream", img: "/flavours/web/flavour2.webp", size: [500, 500] },
-  { name: "Kesar Pista", alt: "A bowl of Kesar Pista ice cream", img: "/flavours/web/flavour3.webp", size: [429, 429] },
-  { name: "Double Chocolate", alt: "A bowl of Double Chocolate ice cream", img: "/flavours/web/flavour4.webp", size: [500, 500] },
-  { name: "Vanilla", alt: "A bowl of Vanilla ice cream", img: "/flavours/web/flavour5.png", size: [500, 500] },
-  { name: "Rajbhog", alt: "A bowl of Rajbhog ice cream", img: "/flavours/web/flavour6.png", size: [500, 500] },
-  { name: "Strawberry & Vanilla", alt: "A bowl of Strawberry & Vanilla ice cream", img: "/flavours/web/flavour7.png", size: [500, 500] },
-  { name: "Tutti Frutti Carnival", alt: "A bowl of Tutti Frutti Carnival ice cream", img: "/flavours/web/flavour8.png", size: [500, 500] },
+export const categories = [
+  {
+    id: "bulk",
+    name: "Bulk Ice Cream",
+    short: "Bulk",
+    // ⚠️ placeholder description
+    description: "Generous packs made for sharing, serving and scooping again and again.",
+    theme: { bg: "#FFE7A6", accent: "#FF7138" },
+    badge: "BULK",
+    // ⚠️ placeholder: the reference pack reads "4 Litres / Party Pack"; confirm sizes
+    packSize: "4 L Party Pack",
+  },
+  {
+    id: "milk",
+    name: "Milk-Based Ice Cream",
+    short: "Milk-based",
+    // ⚠️ placeholder description
+    description: "Creamy, milk-based favourites, ready for every happy moment.",
+    theme: { bg: "#D9F0EA", accent: "#16A995" },
+    badge: "MILK-BASED",
+    // ⚠️ placeholder: pack size not yet supplied
+    packSize: "Pack size TBC",
+  },
 ];
 
-// What bursts out from behind each flavour's bowl when it reaches the centre
-// of the slider (animations/flavours.js), keyed by the bowl's image.
-//   shape: flower | burst | stamp (the site's SVG shapes) or star (a PNG)
-//   color: any CSS colour (shapes only) · x, y: where it settles, from the
-//   bowl's centre, in bowl widths (negative = left / up) · size: in bowl
-//   widths · rot: its resting tilt, in degrees
-// ⚠️ PLACEHOLDER ART — these are the brand's generic shapes, tinted for each
-// flavour. Real flavour decorations (mango slices, pistachios, chocolate
-// pieces…) can replace them: add PNGs to public/ and list them here.
-const DECOR_LAYOUTS = [
-  // all in the arc above the bowl: there's no room between bowls lower down
-  // without covering the neighbours
-  [[-0.42, -0.5, 0.42, -12], [0.46, -0.46, 0.36, 14], [-0.6, -0.22, 0.22, 8], [0.08, -0.68, 0.22, -10]],
-  [[0.42, -0.52, 0.42, 10], [-0.46, -0.42, 0.36, -8], [0.6, -0.18, 0.22, 18], [-0.1, -0.7, 0.24, -16]],
-  [[-0.36, -0.58, 0.4, -6], [0.48, -0.44, 0.34, 12], [-0.6, -0.2, 0.24, 14], [0.14, -0.7, 0.22, -14]],
-];
-const decor = (layout, items) => DECOR_LAYOUTS[layout].map(([x, y, size, rot], i) => ({ ...items[i], x, y, size, rot }));
-
-export const flavourDecor = {
-  "/flavours/web/flavour1.webp": decor(0, [{ shape: "flower", color: "var(--yellow)" }, { shape: "burst", color: "var(--orange)" }, { shape: "star" }, { shape: "flower", color: "var(--peach)" }]), // Alphonso Mango
-  "/flavours/web/flavour2.webp": decor(1, [{ shape: "burst", color: "#e8a33d" }, { shape: "flower", color: "var(--peach)" }, { shape: "star" }, { shape: "stamp", color: "var(--orange)" }]), // Butter Scotch
-  "/flavours/web/flavour3.webp": decor(2, [{ shape: "flower", color: "var(--mint-soft)" }, { shape: "burst", color: "var(--mint)" }, { shape: "stamp", color: "var(--mint)" }, { shape: "star" }]), // Kesar Pista
-  "/flavours/web/flavour4.webp": decor(0, [{ shape: "burst", color: "var(--blue)" }, { shape: "flower", color: "var(--pink)" }, { shape: "flower", color: "var(--pink-soft)" }, { shape: "star" }]), // Double Chocolate
-  "/flavours/web/flavour5.png": decor(1, [{ shape: "flower", color: "var(--pink-soft)" }, { shape: "burst", color: "var(--pink)" }, { shape: "star" }, { shape: "flower", color: "var(--yellow)" }]), // Vanilla
-  "/flavours/web/flavour6.png": decor(2, [{ shape: "burst", color: "var(--yellow)" }, { shape: "flower", color: "var(--orange)" }, { shape: "stamp", color: "var(--blue)" }, { shape: "star" }]), // Rajbhog
-  "/flavours/web/flavour7.png": decor(0, [{ shape: "flower", color: "var(--pink)" }, { shape: "burst", color: "var(--mint-soft)" }, { shape: "star" }, { shape: "stamp", color: "var(--pink)" }]), // Strawberry & Vanilla
-  "/flavours/web/flavour8.png": decor(1, [{ shape: "burst", color: "var(--peach)" }, { shape: "flower", color: "var(--mint)" }, { shape: "star" }, { shape: "flower", color: "var(--yellow)" }]), // Tutti Frutti Carnival
+// ---------------------------------------------------------------- packaging
+// The box every product uses: proportions (taller than wide, like the
+// reference pack) and the defaults for its wrapper and side panels.
+// ⚠️ Every value marked "to be supplied" is a placeholder, shown as such on
+// the pack: no ingredients, nutrition values or certifications are invented.
+export const PACK = {
+  // width : height : depth (the front face is 0.62 × 1)
+  box: { w: 0.62, h: 1, d: 0.42 },
+  art: { front: "/packaging/scoopa-wrapper.webp", back: "/packaging/scoopa-wrapper.webp" },
+  band: true,
+  details: {
+    ingredients: null, // e.g. "Milk solids, sugar, …" — null shows "to be supplied"
+    allergens: null,
+    nutrition: null, // e.g. [["Energy", "— kcal"], …] per 100 g — null shows the empty table
+    storage: null, // null shows "Storage instructions to be supplied"
+    bestBefore: null,
+    manufacturer: null,
+  },
 };
+const NUTRITION_ROWS = ["Energy", "Protein", "Carbohydrate", "of which sugars", "Total fat", "of which saturates"];
+export const nutritionRows = NUTRITION_ROWS;
 
-// The product box shown in the hero and the loader.
-// ⚠️ STAND-IN — the only transparent product image supplied carries another
-// brand's print; swap in Scoopa packaging when it exists.
-export const productImage = { src: "/products/web/ice_cream.webp", size: [392, 361] };
+// a product's full packaging: PACK defaults ← the product's own overrides
+export function packFor(product) {
+  const pk = product.pack || {};
+  return {
+    ...PACK,
+    ...pk,
+    art: { ...PACK.art, ...(pk.art || {}) },
+    details: { ...PACK.details, ...(pk.details || {}) },
+  };
+}
 
-// The ingredients that bounce up from the bottom of the footer
-// (animations/ingredients.js). Trimmed, small copies of the originals in
-// public/ingredients. scale: drawn size, relative to the others (the photos
-// with a glow around them are drawn larger, so the ingredient itself
-// matches the rest).
-export const ingredients = [
-  { src: "/ingredients/web/chocolate-chip.webp", size: [89, 89], scale: 0.75 },
-  { src: "/ingredients/web/green-jelly-cube.webp", size: [104, 108], scale: 0.8 },
-  { src: "/ingredients/web/red-jelly-cube.webp", size: [96, 89], scale: 0.8 },
-  { src: "/ingredients/web/chocolate-cookie-crumb.webp", size: [240, 164], scale: 1.35 },
-  { src: "/ingredients/web/waffle-cone-piece.webp", size: [240, 199], scale: 1.35 },
-  { src: "/ingredients/web/pistachio-kernel.webp", size: [240, 185], scale: 1.2 },
+const photo = (src, alt, w = 500, h = 500) => ({ src, width: w, height: h, alt: `${alt} (placeholder photo)` });
+
+export const products = [
+  // --------------------------------------------------------------- bulk
+  {
+    slug: "vanilla-bulk",
+    accent: "#E5531B",
+    category: "bulk",
+    name: "Vanilla",
+    description: "The everyday classic, packed for sharing.",
+    notes: ["Classic", "Smooth"],
+    photo: photo("/flavours/web/flavour5.webp", "A bowl of vanilla ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#FFF3D6", band: "#FFC928", ink: "#102D70" } },
+    ingredients: ["vanilla", "star", "sprinkleYellow"],
+    model: null,
+  },
+  {
+    slug: "double-chocolate-bulk",
+    accent: "#6B3A26",
+    category: "bulk",
+    name: "Double Chocolate",
+    description: "Deep cocoa colour for the chocolate lovers' table.",
+    notes: ["Rich", "Cocoa"],
+    photo: photo("/flavours/web/flavour4.webp", "A bowl of chocolate ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#6B3A26", band: "#FFC928", ink: "#FFF8E9" } },
+    ingredients: ["chocChip", "choco", "cookie"],
+    model: null,
+  },
+  {
+    slug: "butter-scotch-bulk",
+    accent: "#C9601A",
+    category: "bulk",
+    name: "Butter Scotch",
+    description: "Golden and buttery, a favourite in every freezer.",
+    notes: ["Buttery", "Golden"],
+    photo: photo("/flavours/web/flavour2.webp", "A bowl of butterscotch ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#FF9A4D", band: "#102D70", ink: "#102D70" } },
+    ingredients: ["caramel", "drop", "waffle"],
+    model: null,
+  },
+  {
+    slug: "tutti-frutti-bulk",
+    accent: "#DB3C7C",
+    category: "bulk",
+    name: "Tutti Frutti",
+    description: "Colourful bits in every scoop, made for celebrations.",
+    notes: ["Colourful", "Fun"],
+    photo: photo("/flavours/web/flavour8.webp", "A bowl of tutti frutti ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#F65A9A", band: "#FFC928", ink: "#FFF8E9" } },
+    ingredients: ["redJelly", "greenJelly", "sprinklePink"],
+    model: null,
+  },
+  // --------------------------------------------------------- milk-based
+  {
+    slug: "alphonso-mango-milk",
+    accent: "#E06A0E",
+    category: "milk",
+    name: "Alphonso Mango",
+    description: "Sunny mango colour in a creamy milk-based scoop.",
+    notes: ["Fruity", "Sunny"],
+    photo: photo("/flavours/web/flavour1.webp", "A bowl of mango ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#FFC928", band: "#FF7138", ink: "#102D70" } },
+    ingredients: ["mango", "star", "sprinkleOrange"],
+    model: null,
+  },
+  {
+    slug: "kesar-pista-milk",
+    accent: "#12806F",
+    category: "milk",
+    name: "Kesar Pista",
+    description: "A much-loved classic with a pistachio-green touch.",
+    notes: ["Nutty", "Fragrant"],
+    photo: photo("/flavours/web/flavour3.webp", "A bowl of pistachio ice cream", 429, 429),
+    pack: { image: null, sequence: null, colors: { body: "#9FDCC9", band: "#16A995", ink: "#102D70" } },
+    ingredients: ["pistachio", "greenJelly", "sprinkleTeal"],
+    model: null,
+  },
+  {
+    slug: "rajbhog-milk",
+    accent: "#C2410C",
+    category: "milk",
+    name: "Rajbhog",
+    description: "Rich, festive and golden, a celebration in a box.",
+    notes: ["Festive", "Rich"],
+    photo: photo("/flavours/web/flavour6.webp", "A bowl of saffron-coloured ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#FFE08A", band: "#F65A9A", ink: "#102D70" } },
+    ingredients: ["pistachio", "star", "sprinkleYellow"],
+    model: null,
+  },
+  {
+    slug: "strawberry-vanilla-milk",
+    accent: "#D93A78",
+    category: "milk",
+    name: "Strawberry & Vanilla",
+    description: "Pink and cream swirled together, sweet and simple.",
+    notes: ["Sweet", "Swirly"],
+    photo: photo("/flavours/web/flavour7.webp", "A bowl of strawberry and vanilla ice cream"),
+    pack: { image: null, sequence: null, colors: { body: "#FFB8D2", band: "#F65A9A", ink: "#102D70" } },
+    ingredients: ["strawberry", "heart", "sprinklePink"],
+    model: null,
+  },
 ];
+
+export const categoryById = (id) => categories.find((c) => c.id === id);
+export const productBySlug = (slug) => products.find((p) => p.slug === slug);
+export const productsIn = (id) => products.filter((p) => p.category === id);

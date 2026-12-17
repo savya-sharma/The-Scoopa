@@ -1,0 +1,99 @@
+/* ============================================================================
+   CHAPTER 2 — OUR STORY (Story.js): a 12-column editorial composition
+   ========================================================================== */
+
+.story {
+  padding-block: var(--section-pad);
+}
+.story__inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(1rem, 2vw, 2rem);
+  align-items: center;
+}
+
+.story__copy {
+  grid-column: 1 / span 6;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+.story__title {
+  display: grid;
+}
+.story__heading {
+  display: block;
+  font-size: clamp(2.8rem, 1.4rem + 4.2vw, 6rem);
+}
+.story__accent {
+  display: block;
+  color: var(--pink);
+  margin-top: 0.05em;
+  rotate: -3deg;
+  transform-origin: left;
+}
+.story__text {
+  max-width: 30ch;
+  color: var(--ink-muted);
+}
+
+.story__visual {
+  grid-column: 8 / span 5;
+  position: relative;
+  padding: 0 4% 14% 14%;
+}
+.story__primary {
+  --frame-radius: 28px;
+}
+.story__secondary {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  --frame-radius: 20px;
+  box-shadow: 0 0 0 6px var(--cream);
+}
+.story__character {
+  position: absolute;
+  right: -6%;
+  bottom: 4%;
+  width: 34%;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 16px rgb(16 45 112 / 0.18));
+}
+.story__character img {
+  width: 100%;
+  height: auto;
+}
+.story__sticker {
+  position: absolute;
+  width: clamp(96px, 9vw, 140px);
+  transition: rotate 0.4s var(--ease-pop), scale 0.4s var(--ease-pop);
+}
+.story__sticker--1 {
+  top: -5%;
+  left: 6%;
+  rotate: -10deg;
+}
+.story__sticker--2 {
+  top: 8%;
+  right: -2%;
+  rotate: 8deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .story__sticker:hover {
+    rotate: 0deg;
+    scale: 1.08;
+  }
+}
+
+@media (max-width: 899px) {
+  .story__copy,
+  .story__visual {
+    grid-column: 1 / -1;
+  }
+  .story__visual {
+    margin-top: var(--space-8);
+    padding: 0 10% 18% 8%;
+  }
+}

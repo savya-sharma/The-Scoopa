@@ -1,0 +1,154 @@
+/* ============================================================================
+   CHAPTER 4 — BEHIND THE PROCESS (Manufacturing.js)
+   ========================================================================== */
+
+.making {
+  background: var(--page-bg);
+  padding-block: var(--section-pad);
+}
+.making__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-6) clamp(2rem, 6vw, 6rem);
+}
+.making__head .eyebrow {
+  color: var(--ink-muted);
+}
+.making__title {
+  max-width: 12ch;
+}
+.making__intro {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--text-max);
+}
+.making__intro .t-lead {
+  color: var(--ink-muted);
+}
+.making__note {
+  font-size: var(--fs-small);
+  color: var(--orange);
+}
+
+.making__frame {
+  margin-top: clamp(3rem, 8vh, 6rem);
+}
+.making__frame .photo {
+  --frame-radius: 28px;
+}
+
+/* four steps along a line */
+.making__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+  padding-top: var(--space-7);
+}
+.making__line {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line);
+}
+.making__line-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform-origin: left;
+}
+.making__step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+.making__dot {
+  position: absolute;
+  top: calc(var(--space-7) * -1);
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--page-bg);
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+.making__step-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.making__step-text {
+  max-width: 24ch;
+  color: var(--ink-muted);
+}
+
+/* the line drawings' moving parts (ProcessArt.js) */
+.process-art {
+  color: var(--cream);
+  overflow: visible;
+}
+.process-art .flow {
+  animation: flow 1.1s linear infinite;
+}
+.process-art .flow--rev {
+  animation-direction: reverse;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+.process-art .swirl {
+  transform-origin: 205px 135px;
+  animation: slow-spin 6s linear infinite;
+}
+.process-art .belt {
+  animation: belt 5s linear infinite;
+}
+.process-art .belt--wide {
+  animation-duration: 7s;
+}
+@keyframes belt {
+  from {
+    transform: translateX(-40px);
+  }
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes slow-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (max-width: 899px) {
+  .making__head {
+    grid-template-columns: 1fr;
+  }
+  .making__steps {
+    grid-template-columns: 1fr 1fr;
+    row-gap: var(--space-7);
+  }
+  .making__line {
+    display: none;
+  }
+  .making__dot {
+    position: static;
+    margin-bottom: var(--space-2);
+  }
+  .making__steps {
+    padding-top: 0;
+  }
+}
+@media (max-width: 520px) {
+  .making__steps {
+    grid-template-columns: 1fr;
+  }
+}

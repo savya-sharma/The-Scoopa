@@ -1,33 +1,26 @@
-import Header from "@/components/layout/Header";
-import Menu from "@/components/layout/Menu";
-import Footer from "@/components/layout/Footer";
-import Experience from "@/components/layout/Experience";
-import Hero from "@/components/sections/Hero";
-import Flavours from "@/components/sections/Flavours";
-import BrandPersonality from "@/components/sections/BrandPersonality";
-import OurStory from "@/components/sections/OurStory";
-import { ShapeDefs } from "@/components/ui/Shapes";
+// The Scoopa story, in seven chapters.
+// Copy: data/content.js · products: data/products.js · site: data/site.js
+import MascotHero from "@/components/sections/MascotHero";
+import RibbonMarquee from "@/components/sections/RibbonMarquee";
+import Joy from "@/components/sections/Joy";
+import Products from "@/components/sections/Products";
+import Manufacturing from "@/components/sections/Manufacturing";
+import Location from "@/components/sections/Location";
+import ParentBrand from "@/components/sections/ParentBrand";
+import Enquiry from "@/components/sections/Enquiry";
 
-// The homepage. Copy: data/siteContent.js · links: data/navigation.js ·
-// flavours and product images: data/products.js · animations: animations/
 export default function Home() {
   return (
     <>
-      <ShapeDefs />
-      <Header />
-      <Menu />
-      <main>
-        <Hero />
-        <Flavours />
-        {/* Sections sized from this wrapper's width (container units) */}
-        <div className="journey">
-          <BrandPersonality />
-          <OurStory />
-        </div>
-      </main>
-      <Footer />
-      {/* Runs the loader, intro and menu animations once the markup is on the page */}
-      <Experience />
+      <MascotHero />
+      <RibbonMarquee />
+      <Joy />
+      <Products />
+      <Manufacturing />
+      <Location />
+      <ParentBrand />
+      <Enquiry />
     </>
   );
 }
+  

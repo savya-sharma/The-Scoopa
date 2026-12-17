@@ -1,0 +1,143 @@
+/* ============================================================================
+   CHAPTER 2 (home) — WHAT WE BELIEVE   components/sections/Joy.js
+   ========================================================================== */
+.joy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 2rem) clamp(1rem, 2vw, 2rem) 3rem;
+  background: var(--page-bg);
+  color: var(--navy);
+  overflow: clip;
+}
+
+.joy__inner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.4rem, 4vh, 2.6rem);
+  max-width: 100%;
+  /* Bluescreens is narrow: set large so the block keeps its width */
+  font-size: clamp(2.3rem, 1.25rem + 3.6vw, 5.3rem);
+}
+
+.joy__text {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 1em;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+  width: max-content;
+  max-width: 100%;
+}
+@media (max-width: 699px) {
+  .joy__br {
+    display: none;
+  }
+  .joy__inner {
+    width: 100%;
+    min-width: 0;
+  }
+  .joy__text {
+    width: auto;
+  }
+}
+
+/* the little orange labels pinned to their words */
+.joy__anchor {
+  position: relative;
+  display: inline-block;
+}
+.joy__tag {
+  position: absolute;
+  z-index: 1;
+  padding: 0.38em 0.8em 0.34em;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: clamp(0.8rem, 0.55rem + 0.6vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: 0 2px 0 rgb(16 45 112 / 0.18);
+  pointer-events: none;
+}
+.joy__tag--1 {
+  top: 0.02em;
+  right: -0.55em;
+  rotate: -6deg;
+  transform-origin: 20% 100%;
+}
+.joy__tag--2 {
+  top: 0.4em;
+  left: 52%;
+  translate: -50% 0;
+  rotate: -3deg;
+  transform-origin: 50% 50%;
+}
+.joy__tag--3 {
+  top: 0.4em;
+  left: 50%;
+  translate: -30% 0;
+  rotate: 2deg;
+  transform-origin: 50% 50%;
+}
+
+/* "A bit about us": the sticker and the label, centred above the text */
+/* The label sits dead centre; the sticker hangs off its left edge. */
+.joy__head {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  font-size: 1rem;
+}
+.joy__sticker {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + clamp(0.6rem, 1.4vw, 1.25rem));
+  translate: 0 -50%;
+  display: block;
+  width: clamp(4.5rem, 3rem + 4vw, 7.5rem);
+  height: auto;
+  rotate: -6deg;
+  filter: drop-shadow(0 4px 0 rgb(16 45 112 / 0.16));
+}
+.joy__label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 0.9rem + 0.7vw, 1.7rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+/* the mascot, peeking in from the bottom-right corner */
+.joy__mascot {
+  position: absolute;
+  right: clamp(-5rem, -3vw, -1.5rem);
+  bottom: 0; /* feet on the section's bottom edge: the pinned section clips anything below it */
+  width: clamp(8rem, 5rem + 11vw, 20rem);
+  aspect-ratio: 3 / 4;
+  rotate: -8deg;
+  pointer-events: none;
+}
+.joy__mascot .scoopa-mascot__hello {
+  display: none;
+}
+.joy__mascot .scoopa-mascot {
+  position: absolute;
+  inset: 0;
+}
+
+@media (max-width: 699px) {
+  .joy__mascot {
+    bottom: 0;
+    width: 8.5rem;
+  }
+}

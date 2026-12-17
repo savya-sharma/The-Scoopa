@@ -1,0 +1,16 @@
+/* Die-cut stickers (components/ui/Sticker.js) */
+
+.sticker {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: var(--shadow-sticker);
+}
+.sticker__text {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+.sticker__ring {
+  font-family: var(--font-display);
+}

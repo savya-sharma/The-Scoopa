@@ -1,0 +1,293 @@
+/* ============================================================================
+   CHAPTER 5 — OUR ROOTS (Location.js, terrainScene.js)
+   A full-bleed aerial stage with minimal type over it.
+   ========================================================================== */
+
+.roots {
+  position: relative;
+  background: var(--cream);
+}
+.roots__stage {
+  position: relative;
+  height: 100vh;
+  min-height: 600px;
+  overflow: hidden;
+}
+
+.roots__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.roots__loading {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--nav-h) + 1rem);
+  opacity: 0.6;
+}
+
+/* labels projected from the terrain (positions set by terrainScene.js) */
+.roots__labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.roots__labels > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.tlabel > span {
+  display: block;
+  translate: -50% -50%;
+  font-family: var(--font-tech);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cream);
+  text-shadow: 0 1px 2px rgb(16 45 112 / 0.55), 0 0 12px rgb(16 45 112 / 0.35);
+}
+.tlabel--country > span {
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem);
+  letter-spacing: 0.5em;
+}
+.tlabel--state > span {
+  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem);
+}
+.tlabel--small > span {
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+}
+.tlabel--river > span {
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  font-style: italic;
+  color: #dbe8ff;
+}
+
+.tmarker {
+  display: block;
+}
+.tmarker__pin {
+  position: absolute;
+  left: -28px;
+  top: -64px;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 0 0 3px var(--navy), 0 0 0 9px rgb(255 248 233 / 0.45);
+}
+.tmarker__pin::after {
+  /* the stem down to the exact point */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  background: var(--navy);
+}
+.tmarker__pin svg {
+  width: 70%;
+  height: 70%;
+}
+.tmarker__pin::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--teal);
+  animation: marker-ping 2.2s ease-out infinite;
+}
+@keyframes marker-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.tmarker__label {
+  position: absolute;
+  left: 38px;
+  top: -66px;
+  display: grid;
+  padding: 0.5em 0.85em;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.tmarker__label small {
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+
+/* the copy, bottom-left over the map */
+.roots__copy {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(2rem, 6vh, 4rem);
+  display: grid;
+  gap: var(--space-3);
+  max-width: 30rem;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--cream) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.roots__caption {
+  min-height: 2.5em;
+}
+.roots__steps {
+  display: flex;
+  gap: var(--space-2);
+}
+.roots__steps li {
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding-top: 0.6em;
+  border-top: 3px solid var(--line);
+  flex: 1;
+  color: var(--ink-muted);
+  transition: border-color 0.4s, color 0.4s;
+}
+.roots__steps li.is-on {
+  border-color: var(--teal);
+  color: var(--navy);
+}
+
+/* the story card, bottom-right, at the end */
+.roots__card {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(2rem, 6vh, 4rem);
+  width: min(24rem, 30vw);
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  box-shadow: 0 0 0 2px var(--navy), 8px 8px 0 2px var(--navy);
+}
+.roots__photo {
+  --frame-radius: 14px;
+}
+.roots__photo-art {
+  color: var(--navy);
+  width: 100%;
+  height: 100%;
+}
+.roots__text,
+.roots__note,
+.roots__status {
+  padding-inline: var(--space-3);
+}
+.roots__text {
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.roots__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0.6em;
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roots__status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.roots__status-note {
+  color: var(--orange);
+}
+.roots__note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.roots__credit {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 0.6rem;
+  max-width: 44rem;
+  font-size: 0.66rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------- the still (no pinning) */
+.roots--still .roots__stage,
+.roots--pending .roots__stage {
+  height: auto;
+  min-height: 0;
+  display: grid;
+  gap: var(--space-6);
+  /* the map image runs edge to edge; only the copy below it is inset */
+  padding: 0 var(--gutter) var(--section-pad);
+  overflow: visible;
+}
+.roots--still .roots__copy,
+.roots--still .roots__card,
+.roots--still .roots__credit,
+.roots--pending .roots__copy,
+.roots--pending .roots__card,
+.roots--pending .roots__credit {
+  position: static;
+  width: auto;
+  max-width: 40rem;
+  text-align: left;
+}
+.roots--still .roots__copy,
+.roots--pending .roots__copy {
+  background: none;
+  padding: 0;
+  backdrop-filter: none;
+}
+/* full-bleed: out to the screen edges, a tall frame filled by the image
+   (cropped around Jamshedpur, which sits left of centre in the render) */
+.roots__still {
+  margin-inline: calc(var(--gutter) * -1);
+  height: min(78svh, 760px);
+  min-height: 420px;
+  overflow: hidden;
+}
+.roots__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 45%;
+}
+@media (min-width: 900px) {
+  .roots--still .roots__stage {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .roots--still .roots__still {
+    grid-column: 1 / -1;
+  }
+}
