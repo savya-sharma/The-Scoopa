@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createRenderer } from '@/lib/webgl';
 import { createScoopaMascot } from './mascot/createMascot.js';
 import { MASCOT_SPEC } from './mascot/mascotSpec.js';
 import { MascotIdle, createWaveDirector } from './mascotAnimations.js';
@@ -66,7 +67,7 @@ export default function ScoopaCrowd({ className = '', start, quality = 'low', ma
 
   useEffect(() => {
     const stage = createCrowd(hostRef.current, { quality, maxPixelRatio, start: startRef.current });
-    return () => stage.dispose();
+    return () => stage?.dispose(); // null without WebGL: no crowd, the page carries on
   }, [quality, maxPixelRatio]);
 
   return <div ref={hostRef} className={`scoopa-crowd ${className}`.trim()} aria-hidden="true" />;
@@ -75,7 +76,8 @@ export default function ScoopaCrowd({ className = '', start, quality = 'low', ma
 function createCrowd(host, { quality, maxPixelRatio, start }) {
   const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = createRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!renderer) return null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;

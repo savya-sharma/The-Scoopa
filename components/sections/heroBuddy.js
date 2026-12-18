@@ -22,6 +22,7 @@
 // All coordinates are CSS px within the canvas, y down.
 // ============================================================================
 import * as THREE from "three";
+import { createRenderer } from "@/lib/webgl";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -198,7 +199,8 @@ const MOODS = {
 };
 
 export function createBuddy(canvas, { onLand, still = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+  const renderer = createRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+  if (!renderer) return null; // no WebGL: no buddy
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.setClearColor(0x000000, 0);

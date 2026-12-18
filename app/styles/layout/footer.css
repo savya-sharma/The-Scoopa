@@ -3,13 +3,13 @@
    ========================================================================== */
 
 .footer {
-  /* the orange backdrop (public/background-img/footer-bg.webp): navy reads
+  /* the orange backdrop (public/background-img/footer.webp): navy reads
      best on it, so the footer's muted, pink and orange accents move to navy
      and cream here */
   --line: rgb(16 45 112 / 0.22);
   --ink-muted: rgb(16 45 112 / 0.88);
   position: relative;
-  background: #ff5a17 url("/background-img/footer-bg.webp") center / cover no-repeat;
+  background: #ff5a17 url("/background-img/footer.webp") center / cover no-repeat;
   color: var(--navy);
   border-top: 2px solid var(--line);
   padding-top: clamp(4rem, 10vh, 7rem);

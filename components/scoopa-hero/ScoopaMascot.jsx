@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createRenderer } from '@/lib/webgl';
 import { createScoopaMascot } from './mascot/createMascot.js';
 import { MASCOT_SPEC } from './mascot/mascotSpec.js';
 import { MascotIdle } from './mascotAnimations.js';
@@ -63,9 +64,9 @@ export default function ScoopaMascot({
   // Build the stage once per hardware-level setting; prop tweaks below never rebuild it.
   useEffect(() => {
     const stage = createStage(hostRef.current, { quality, shadow, maxPixelRatio, flavour, latest });
-    stageRef.current = stage;
+    stageRef.current = stage; // null without WebGL: no mascot, the page carries on
     return () => {
-      stage.dispose();
+      stage?.dispose();
       stageRef.current = null;
     };
   }, [quality, shadow, maxPixelRatio, flavour]);
@@ -92,7 +93,8 @@ function createStage(host, { quality, shadow, maxPixelRatio, flavour, latest }) 
   const reducedQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const reduced = () => props().respectReducedMotion && !!reducedQuery?.matches;
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = createRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!renderer) return null;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
