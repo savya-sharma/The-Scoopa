@@ -35,6 +35,29 @@ export const MASCOT_LIGHTING = {
   rimLeft: { color: '#ffffff', intensity: 1.0, position: [-2.8, 1.4, -2.2] },
 };
 
+// Still pictures for browsers without WebGL (rendered from the 3D mascot into
+// public/mascot-still/); other skins fall back to the yellow one.
+const STILLS = {
+  mix: '/mascot-still/mascot-mix.webp',
+  yellow: '/mascot-still/crowd-wide-6.webp',
+};
+
+function showStill(host, flavour) {
+  const img = document.createElement('img');
+  img.className = 'scoopa-mascot__still';
+  img.alt = '';
+  img.decoding = 'async';
+  img.src = STILLS[flavour] ?? STILLS.yellow;
+  host.appendChild(img);
+  host.classList.add('is-ready');
+  return {
+    remove() {
+      img.remove();
+      host.classList.remove('is-ready');
+    },
+  };
+}
+
 // Region of model space kept in frame: the figure (≈ x −0.72…0.62, y 0…1.72)
 // plus headroom above the head for the "Hello!" bubble.
 const FRAME = { min: [-0.8, -0.06], max: [0.74, 2.0] };
@@ -63,10 +86,14 @@ export default function ScoopaMascot({
 
   // Build the stage once per hardware-level setting; prop tweaks below never rebuild it.
   useEffect(() => {
-    const stage = createStage(hostRef.current, { quality, shadow, maxPixelRatio, flavour, latest });
-    stageRef.current = stage; // null without WebGL: no mascot, the page carries on
+    const host = hostRef.current;
+    const stage = createStage(host, { quality, shadow, maxPixelRatio, flavour, latest });
+    stageRef.current = stage; // null without WebGL
+    // without WebGL: a still picture of the same mascot in its place
+    const still = stage ? null : showStill(host, flavour);
     return () => {
       stage?.dispose();
+      still?.remove();
       stageRef.current = null;
     };
   }, [quality, shadow, maxPixelRatio, flavour]);

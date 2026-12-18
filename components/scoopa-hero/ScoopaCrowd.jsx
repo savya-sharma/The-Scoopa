@@ -66,11 +66,60 @@ export default function ScoopaCrowd({ className = '', start, quality = 'low', ma
   startRef.current = start;
 
   useEffect(() => {
-    const stage = createCrowd(hostRef.current, { quality, maxPixelRatio, start: startRef.current });
-    return () => stage?.dispose(); // null without WebGL: no crowd, the page carries on
+    const host = hostRef.current;
+    // without WebGL the crowd is shown as still pictures of the same mascots
+    const stage = createCrowd(host, { quality, maxPixelRatio, start: startRef.current }) ?? createCrowdStill(host, startRef.current);
+    return () => stage.dispose();
   }, [quality, maxPixelRatio]);
 
   return <div ref={hostRef} className={`scoopa-crowd ${className}`.trim()} aria-hidden="true" />;
+}
+
+// The crowd for browsers without WebGL: a picture of each mascot (rendered
+// from this same 3D crowd into public/mascot-still/crowd-{wide|tall}-{i}.webp,
+// each a square 1.3× the mascot's height around its centre), placed with the
+// same layouts as the 3D crowd. They pop in when `start` says so.
+function createCrowdStill(host, start) {
+  const imgs = WIDE.map(() => {
+    const img = document.createElement('img');
+    img.className = 'scoopa-crowd__still';
+    img.alt = '';
+    img.decoding = 'async';
+    host.appendChild(img);
+    return img;
+  });
+  const layout = () => {
+    const W = host.clientWidth || 1;
+    const H = host.clientHeight || 1;
+    const tall = W / H < 0.85;
+    imgs.forEach((img, i) => {
+      const [x, y, size] = (tall ? TALL : WIDE)[i];
+      const side = size * (tall ? W : H) * 1.3;
+      const src = `/mascot-still/crowd-${tall ? 'tall' : 'wide'}-${i}.webp`;
+      if (img.getAttribute('src') !== src) img.src = src;
+      Object.assign(img.style, {
+        width: `${side}px`,
+        height: `${side}px`,
+        left: `${(x / 100) * W - side / 2}px`,
+        top: `${(y / 100) * H - side / 2}px`,
+        animationDelay: `${-i * 0.7}s`,
+        transitionDelay: `${i * 0.09}s`,
+      });
+    });
+  };
+  const ro = new ResizeObserver(layout);
+  ro.observe(host);
+  layout();
+  const show = () => host.classList.add('is-ready', 'is-still');
+  const unStart = start ? start(show) : (show(), null);
+  return {
+    dispose() {
+      ro.disconnect();
+      unStart?.();
+      imgs.forEach((img) => img.remove());
+      host.classList.remove('is-ready', 'is-still');
+    },
+  };
 }
 
 function createCrowd(host, { quality, maxPixelRatio, start }) {
