@@ -236,12 +236,6 @@ export default function SiteNav() {
         <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => (open ? close() : setOpen(true))}>
           {/* the label rolls over: Menu up and out, Close up and in */}
           <span className="sr-only">{open ? navigation.menuClose : navigation.menuOpen}</span>
-          {/* on hover a bold marker line draws itself in from the left, in
-              wavy up-and-down strokes, until it fills the button (nav.css) */}
-          <svg className="menu-toggle__scribble" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <rect className="menu-toggle__scribble-fill" x="-10" y="-10" width="140" height="60" />
-            <path pathLength="1" d="M-14 50 L6 -10 L-2 50 L28 -10 L20 50 L50 -10 L42 50 L72 -10 L64 50 L94 -10 L86 50 L116 -10 L108 50 L138 -10" />
-          </svg>
           <span className="menu-toggle__roll" aria-hidden="true">
             <span>{navigation.menuOpen}</span>
             <span>{navigation.menuClose}</span>

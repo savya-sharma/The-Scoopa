@@ -64,69 +64,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   transition: transform 0.25s var(--ease-pop), box-shadow 0.25s var(--ease-pop), background-color 0.4s 0.2s;
-  position: relative;
-  overflow: hidden; /* the wave stays inside the pill (the shadow is outside it) */
-  isolation: isolate;
-}
-/* the hover scribble: a bold orange marker line draws itself in from the
-   left, in slanted up-and-down strokes (each one forward, then a little
-   back, like a hand scribbling), and as it reaches the right the gaps fill
-   in, so the button ends evenly orange. On leave the fill lifts and the line
-   undraws back to the left. One stroked path, drawn with stroke-dashoffset
-   (pathLength="1" makes the dash the whole line). */
-.menu-toggle__scribble {
-  position: absolute;
-  inset: -6% -4%;
-  width: 108%;
-  height: 112%;
-  z-index: -1;
-  overflow: visible;
-  pointer-events: none;
-}
-.menu-toggle__scribble path {
-  fill: none;
-  stroke: var(--orange);
-  stroke-width: 12;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  /* a gap longer than the line, and the offset a hair past it: hidden
-     completely (no round-cap dot left behind) */
-  stroke-dasharray: 1 2;
-  stroke-dashoffset: 1.01;
-  transition-property: stroke-dashoffset;
-  transition-duration: 0.75s;
-  transition-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
-}
-.menu-toggle__scribble-fill {
-  fill: var(--orange);
-  opacity: 0;
-  transition-property: opacity;
-  transition-duration: 0.15s;
-}
-@media (hover: hover) and (pointer: fine) {
-  .menu-toggle:hover .menu-toggle__scribble path {
-    stroke-dashoffset: 0;
-  }
-  .menu-toggle:hover .menu-toggle__scribble-fill {
-    opacity: 1;
-    transition-duration: 0.25s;
-    transition-delay: 0.62s;
-  }
-}
-.menu-toggle:focus-visible .menu-toggle__scribble path {
-  stroke-dashoffset: 0;
-}
-.menu-toggle:focus-visible .menu-toggle__scribble-fill {
-  opacity: 1;
-  transition-duration: 0.25s;
-  transition-delay: 0.62s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .menu-toggle__scribble path,
-  .menu-toggle__scribble-fill {
-    transition-duration: 0.01s !important;
-    transition-delay: 0s !important;
-  }
 }
 @media (hover: hover) and (pointer: fine) {
   .menu-toggle:hover {
