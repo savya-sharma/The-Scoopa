@@ -1,4 +1,4 @@
-// Builds the data behind the Jamshedpur 3D terrain (components/map/terrainScene.js).
+// Builds the data behind the Jamshedpur 3D terrain (src/components/map/terrainScene.js).
 //
 // Two elevation layers in ONE coordinate system (Web Mercator), shaded by the
 // same shader with the same vertical scale, so the camera can fly from India
@@ -7,7 +7,7 @@
 //   public/terrain/india.webp    all of India, coarser (seen from high up)
 //   public/terrain/region.webp   Jharkhand and surroundings, detailed (fades in
 //                                as the camera descends)
-//   data/map/terrain.js          layer bounds, the vertical scale, and the
+//   src/data/map/terrain.js          layer bounds, the vertical scale, and the
 //                                India outline, Jharkhand's border, rivers and
 //                                places, in Mercator units
 //
@@ -16,7 +16,7 @@
 // Elevation is gently compressed above 1500 m so the Himalaya don't swamp the
 // story's region; the compression is identical in both layers.
 //
-// Sources (credited on the page, data/content.js → location.mapCredit):
+// Sources (credited on the page, src/data/content.js → location.mapCredit):
 //   • elevation: AWS Terrain Tiles (Terrarium), open data — fetched here
 //   • India outline: DataMeet india-composite.geojson (CC BY 4.0), as per the
 //     Survey of India
@@ -285,8 +285,8 @@ export const terrainBorder = ${JSON.stringify(jhBorder)};
 export const terrainRivers = ${JSON.stringify(rivers)};
 export const terrainPlaces = ${JSON.stringify(Object.fromEntries(Object.entries(places).map(([k, v]) => [k, v.map(r4)])))};
 `;
-writeFileSync("data/map/terrain.js", js);
-console.log("wrote data/map/terrain.js", (js.length / 1024).toFixed(1) + " KB", {
+writeFileSync("src/data/map/terrain.js", js);
+console.log("wrote src/data/map/terrain.js", (js.length / 1024).toFixed(1) + " KB", {
   outline: indiaOutline.map((r) => r.length / 2),
   border: jhBorder.map((r) => r.length / 2),
   rivers: rivers.map((r) => [r.name, r.lines.map((l) => l.length / 2)]),

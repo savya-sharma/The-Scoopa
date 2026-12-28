@@ -1,0 +1,115 @@
+/* ============================================================================
+   SCOOPA DESIGN TOKENS
+   Colour, type, space, shape, layers and motion. Everything else reads these.
+
+   Breakpoints (media queries can't read variables, so they're written out):
+     phone      max-width: 699px
+     tablet     700px – 1099px
+     desktop    min-width: 1100px
+     hover      (hover: hover) and (pointer: fine)  — hover-only effects
+   ========================================================================== */
+
+:root {
+  /* ----- Brand palette -----
+     Cream and navy anchor everything; the four flavours are accents, each
+     with a job:
+       orange  energy, primary highlights, the hero
+       pink    joy, stickers, handwritten accents
+       teal    calm confidence, location, technical details
+       yellow  sunshine, the enquiry chapter, warm fills */
+  --cream: #fff8e9;
+  /* THE page background: every section sits on it, except Products & Flavours
+     (deliberately its own colour) */
+  --page-bg: var(--cream);
+  --navy: #102d70;
+  --pink: #f65a9a;
+  --teal: #16a995;
+  --blue: #1f4fd8; /* the opening screen and About Us */
+  --orange: #ff7138;
+  --yellow: #ffc928;
+
+  /* supporting shades, derived from the palette */
+  --cream-deep: #fbecd0; /* panels on cream */
+  --navy-deep: #0a1f52; /* the manufacturing night */
+  --navy-soft: #2a4590;
+  --ink: var(--navy);
+  --ink-muted: rgb(16 45 112 / 0.72);
+  --line: rgb(16 45 112 / 0.16);
+  --cream-muted: rgb(255 248 233 / 0.72);
+  --cream-line: rgb(255 248 233 / 0.18);
+
+  /* ----- Type families (variables come from app/fonts.js) -----
+     primary: Bagel Fat One Regular, for every heading and display line
+     secondary: Bricolage Grotesque, for body copy, labels and small print */
+  --font-display: var(--font-bagel), "Arial Black", sans-serif;
+  --font-body: var(--font-bricolage), system-ui, sans-serif;
+  --font-script: var(--font-bagel), "Arial Black", sans-serif; /* short accents */
+  --font-tech: var(--font-bricolage), "Arial Narrow", sans-serif; /* condensed: see --tech-axes */
+  --tech-axes: "wdth" 75; /* Bricolage's narrowest width, for labels and numbers */
+
+  /* ----- Type scale (fluid: 360px → 1600px) ----- */
+  --fs-display: clamp(3rem, 1.6rem + 5.4vw, 7.25rem); /* chapter headlines */
+  --fs-h2: clamp(2.2rem, 1.4rem + 3.2vw, 4.5rem);
+  --fs-h3: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem);
+  --fs-script: clamp(1.9rem, 1.2rem + 3vw, 4.4rem); /* display-font accents */
+  --fs-lead: clamp(1.25rem, 1.08rem + 0.7vw, 1.75rem);
+  --fs-body: clamp(1.08rem, 1.02rem + 0.25vw, 1.28rem);
+  --fs-small: clamp(0.95rem, 0.92rem + 0.1vw, 1.02rem);
+  --fs-label: clamp(0.95rem, 0.9rem + 0.2vw, 1.1rem); /* condensed labels, so a touch larger */
+
+  --lh-display: 0.88;
+  --lh-heading: 1;
+  --lh-snug: 1.22;
+  --lh-body: 1.5;
+
+  --track-display: -0.005em;
+  --track-label: 0.14em;
+
+  /* ----- Space ----- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --gutter: clamp(1.25rem, 4.2vw, 4rem);
+  /* one vertical rhythm for every chapter */
+  --section-pad: clamp(6.5rem, 15vh, 12rem);
+  /* one content width for every chapter (full-bleed art may exceed it) */
+  --content-max: 1320px;
+  --text-max: 38rem;
+  --nav-h: clamp(4.25rem, 3.6rem + 2vw, 5.75rem);
+  --measure: 34ch; /* comfortable paragraph width */
+
+  /* ----- Shape ----- */
+  --radius-sm: 10px;
+  --radius-md: 22px;
+  --radius-lg: 40px;
+  --radius-pill: 999px;
+  --outline: 3px; /* the navy sticker outline */
+
+  /* ----- Shadow (flat, sticker-like; no soft UI shadows) ----- */
+  --shadow-pop: 0 5px 0 var(--navy);
+  --shadow-sticker: drop-shadow(0 3px 0 rgb(16 45 112 / 0.9));
+  --shadow-float: drop-shadow(0 18px 22px rgb(16 45 112 / 0.18));
+
+  /* ----- Layers ----- */
+  --z-path: 1;
+  --z-content: 2;
+  --z-float: 3;
+  --z-nav: 50;
+  --z-menu: 60;
+  --z-curtain: 90;
+  --z-loader: 100;
+  --z-skip: 110;
+
+  /* ----- Motion (CSS side; GSAP values live in lib/motion.js) ----- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* power3.out-ish */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* back.out */
+  --dur-fast: 0.25s;
+  --dur-med: 0.5s;
+}

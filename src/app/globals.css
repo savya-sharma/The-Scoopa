@@ -1,0 +1,40 @@
+/* Scoopa styles.
+
+   Cascade layers, lowest to highest:
+     components   the site's own styles, in cascade order:
+                  tokens → base → core experience → shared UI →
+                  chapters, top to bottom → pages, footer
+     utilities    Tailwind utility classes (theme: styles/tailwind.css), so a
+                  utility on an element always wins over a component rule */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles/tailwind.css";
+
+@import "./styles/tokens.css" layer(components);
+@import "./styles/base.css" layer(components);
+
+@import "./styles/core/loader.css" layer(components);
+@import "./styles/core/path-transition.css" layer(components);
+@import "./styles/core/sticker-trail.css" layer(components);
+@import "./styles/core/nav.css" layer(components);
+
+@import "./styles/ui/photo.css" layer(components);
+@import "./styles/ui/product.css" layer(components);
+@import "./styles/ui/pack.css" layer(components);
+@import "./styles/ui/sticker.css" layer(components);
+@import "./styles/ui/lottie.css" layer(components);
+
+@import "./styles/sections/opening.css" layer(components); /* the opening screen */
+@import "./styles/sections/about-us.css" layer(components);
+@import "./styles/sections/story.css" layer(components);
+@import "./styles/sections/products.css" layer(components);
+@import "./styles/sections/making.css" layer(components);
+@import "./styles/sections/location.css" layer(components);
+@import "./styles/sections/brand.css" layer(components);
+@import "./styles/sections/enquiry.css" layer(components);
+@import "./styles/sections/product-page.css" layer(components);
+
+@import "./styles/layout/pages.css" layer(components);
+@import "./styles/layout/footer.css" layer(components);

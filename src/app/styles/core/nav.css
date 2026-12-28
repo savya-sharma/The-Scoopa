@@ -1,0 +1,313 @@
+/* ============================================================================
+   HEADER + MENU (components/core/SiteNav.js)
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  /* above the menu card too, so the button it grows from and shrinks back
+     into always shows */
+  z-index: calc(var(--z-menu) + 1);
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-inline: var(--gutter);
+  color: var(--navy);
+  pointer-events: none;
+  transition: color 0.4s var(--ease-out), translate 0.5s var(--ease-out);
+}
+.site-header > * {
+  pointer-events: auto;
+}
+.site-header.is-tucked {
+  translate: 0 -110%;
+}
+.site-header.is-dark,
+.site-header.is-open {
+  color: var(--cream);
+}
+
+.site-header__logo {
+  display: block;
+  width: clamp(104px, 8vw, 136px);
+}
+.site-header__logo img {
+  width: 100%;
+  height: auto;
+}
+
+/* the Menu button: a chunky yellow pill, ink outline, a solid navy shadow
+   underneath; it presses down into its shadow */
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6.2rem;
+  min-height: 2.6rem;
+  padding: 0.45em 1.3em 0.5em;
+  border: 2.5px solid #2b2420;
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  box-shadow: 2px 4px 0 var(--navy);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: transform 0.25s var(--ease-pop), box-shadow 0.25s var(--ease-pop), background-color 0.4s 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover {
+    transform: translate(-1px, -2px);
+    box-shadow: 3px 6px 0 var(--navy);
+  }
+}
+.menu-toggle:active {
+  transform: translate(2px, 4px);
+  box-shadow: 0 0 0 var(--navy);
+  transition-duration: 0.08s;
+}
+.menu-toggle:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+/* over the navy menu (and dark sections) the shadow turns cream */
+.site-header.is-dark .menu-toggle {
+  box-shadow: 2px 4px 0 var(--cream);
+}
+.site-header.is-dark .menu-toggle:active {
+  box-shadow: 0 0 0 var(--cream);
+}
+/* the label: "Menu" and "Close" in one cell, rolling past each other */
+.menu-toggle__roll {
+  display: grid;
+  overflow: clip;
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+}
+.menu-toggle__roll > span {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition: translate 0.55s var(--ease-pop);
+}
+.menu-toggle__roll > span:last-child {
+  translate: 0 130%;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__roll > span:first-child {
+  translate: 0 -130%;
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle__roll > span:last-child {
+  translate: 0 0;
+}
+
+/* ---------------------------------------------------------------- the menu */
+/* a short dropdown in the opening screen's look: a rounded royal-blue card
+   in the top right corner (faint contour swirls, a yellow hand-drawn coil),
+   holding the Close button (the header sits above it while open), the pages
+   in big cream Bagel type with yellow numbers, and a foot with the tagline
+   and three round flavour thumbnails. A navy wash over the page behind;
+   clicking it closes. */
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  visibility: hidden;
+  pointer-events: none;
+}
+.menu:not([inert]) {
+  pointer-events: auto;
+}
+.menu__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(16 45 112 / 0.32);
+}
+.menu__panel {
+  position: absolute;
+  top: 0.75rem;
+  right: calc(0.75rem + 6px);
+  width: min(25rem, calc(100vw - 1.5rem - 6px));
+  max-height: calc(100svh - 1.5rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  padding: calc(var(--nav-h) + clamp(0rem, 1.5vh, 1rem)) clamp(1.3rem, 2vw, 1.8rem) clamp(1.1rem, 2.5vh, 1.5rem);
+  border: 2.5px solid var(--navy);
+  border-radius: 24px;
+  background: var(--blue);
+  color: var(--cream);
+  /* the Menu button's chunky solid shadow (SiteNav.js leaves room for it in
+     the card's clip) */
+  box-shadow: 6px 8px 0 var(--navy);
+}
+.menu__swirls {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.08);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.menu__coil {
+  position: absolute;
+  top: calc(var(--nav-h) + clamp(0.4rem, 2vh, 1.4rem));
+  right: clamp(1.2rem, 2vw, 1.8rem);
+  width: clamp(3.4rem, 2.6rem + 2vw, 4.4rem);
+  overflow: visible;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  rotate: -12deg;
+  pointer-events: none;
+}
+.menu__list {
+  display: grid;
+  gap: clamp(0.55rem, 0.3rem + 0.8vw, 1rem);
+}
+.menu__link {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 1.9rem + 1.5vw, 3.3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--cream);
+  transition: color 0.25s, translate 0.35s var(--ease-pop);
+}
+/* the page names are buttons for now (not linked yet): no button chrome */
+button.menu__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: inherit;
+}
+.menu__link-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.22em;
+}
+/* the page's number, small and yellow, up by the cap line */
+.menu__num {
+  padding-top: 0.32em;
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: max(0.75rem, 0.22em);
+  font-weight: 800;
+  letter-spacing: var(--track-label);
+  line-height: 1;
+  color: var(--yellow);
+}
+/* the hand-drawn line under a page name on hover (drawn by SiteNav.js) */
+.menu__swoosh {
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: -0.36em;
+  width: calc(100% + 0.08em);
+  height: 0.46em;
+  overflow: visible;
+  pointer-events: none;
+}
+.menu__swoosh path {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu__link:hover {
+    color: var(--yellow);
+    translate: 0.15em 0;
+  }
+}
+.menu__link[aria-current="page"] {
+  color: var(--yellow);
+}
+.menu__link:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* the foot: the tagline, and the opening screen's round flavour thumbnails */
+.menu__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(1.3rem, 3.5vh, 2rem);
+  padding-top: clamp(0.8rem, 2vh, 1rem);
+  border-top: 1.5px solid rgb(255 255 255 / 0.18);
+}
+.menu__tagline {
+  white-space: nowrap;
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--cream-muted);
+}
+.menu__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.menu__thumb {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+}
+@media (max-width: 699px) {
+  .menu__thumbs {
+    gap: 0.35rem;
+  }
+}
+.menu__thumb img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.25));
+}
+
+/* the Close button inside the card stays the yellow pill, as on the
+   opening screen's blue */
+.site-header.is-open .menu-toggle {
+  box-shadow: 2px 4px 0 var(--navy);
+}
+.site-header.is-open .menu-toggle:active {
+  box-shadow: 0 0 0 var(--navy);
+}
+
+/* phones on their side: the card fits the short screen without scrolling
+   (smaller names, less padding) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .menu__panel {
+    padding-top: calc(var(--nav-h) - 0.5rem);
+    padding-bottom: 0.9rem;
+  }
+  .menu__list {
+    gap: 0.3rem;
+  }
+  .menu__link {
+    font-size: clamp(1.6rem, 7.5svh, 2.2rem);
+  }
+}

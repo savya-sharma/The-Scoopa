@@ -1,0 +1,272 @@
+/* ============================================================================
+   CHAPTER 3 — PRODUCTS (Products.js, ProductCarousel.js)
+   A playful product advert on yellow: a big condensed headline, floating
+   boxes, and open space beneath them down to the curved bottom edge.
+   ========================================================================== */
+
+.products {
+  /* box size: tall viewports would otherwise make boxes wider than their
+     spacing, so it is bounded by the width too */
+  --stage-h: min(74vh, 740px, 66vw);
+  position: relative;
+  padding-top: var(--section-pad);
+  /* intentionally empty, generous space beneath the boxes */
+  padding-bottom: calc(var(--section-pad) * 1.15);
+  background: var(--yellow);
+  /* the curved bottom edge, as in the reference */
+  border-radius: 0 0 50% 50% / 0 0 clamp(28px, 6vw, 90px) clamp(28px, 6vw, 90px);
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------------- the header */
+.products__head {
+  display: grid;
+  gap: var(--space-5);
+}
+.products .carousel {
+  margin-top: clamp(0.5rem, 2vh, 1.5rem);
+}
+/* the stage runs edge to edge (out of the container's padding), so boxes
+   enter and leave through the screen edges */
+.products .carousel__stage {
+  margin-inline: calc(50% - 50vw);
+}
+/* bigger boxes on the stage */
+.products .carousel__slide .pack {
+  --u: 70cqmin;
+}
+.products__heading {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.products__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--cream);
+  max-width: 14ch;
+}
+/* the stickers (flavourStickers.js) sit round the headline's corners,
+   tilted, just touching its letters (positioned in em: they scale with it) */
+.products__title-wrap {
+  position: relative;
+  font-size: clamp(3.2rem, 1.2rem + 7.4vw, 8.5rem); /* the title's size: the em below */
+}
+.products__title-wrap .products__title {
+  font-size: 1em;
+}
+.flavour-sticker {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  pointer-events: none;
+}
+.flavour-sticker__in {
+  display: block;
+}
+.flavour-sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgb(16 45 112 / 0.2));
+}
+/* the headline's two stickers sit on its ends, overlapping its first and
+   last letters slightly, tilted (positioned in em, so they scale with it) */
+.products__sticker {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.products__sticker img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgb(16 45 112 / 0.22));
+}
+.products__sticker--left {
+  left: -0.82em;
+  top: -0.36em;
+  width: 1.2em;
+  rotate: -12deg;
+}
+.products__sticker--right {
+  right: -0.62em;
+  bottom: 0.04em;
+  width: 0.86em;
+  rotate: 10deg;
+}
+
+/* two corners of stickers either side of the caption */
+.products__corners {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0;
+  pointer-events: none;
+}
+.products__corner {
+  position: absolute;
+  bottom: clamp(-1rem, -1vw, 0rem);
+  width: clamp(9rem, 15vw, 14rem);
+  aspect-ratio: 1;
+}
+.products__corner--left { left: 2%; }
+.products__corner--right { right: 4%; width: clamp(6rem, 9vw, 8.5rem); }
+.products__corner .flavour-sticker--love { left: 0; top: 0; width: 64%; rotate: -10deg; }
+.products__corner .flavour-sticker--happy { right: 0; bottom: 0; width: 60%; rotate: 8deg; }
+.products__corner .flavour-sticker--weekend { inset: 0; width: 100%; rotate: -12deg; }
+
+/* one intro line, centred under the headline */
+.products__intro {
+  max-width: 40ch;
+  justify-self: center;
+  text-align: center;
+  font-weight: 500;
+  color: var(--navy);
+}
+.products__head--compact .products__heading {
+  margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------- the stage */
+.products__stage {
+  position: relative;
+}
+
+/* ------------------------------------------------------------- the slider */
+.carousel {
+  margin-top: clamp(2rem, 5vh, 4rem);
+}
+.carousel__stage {
+  position: relative;
+  height: var(--stage-h);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none; /* iOS: a long press drags, no image menu */
+}
+.carousel__stage:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: -6px;
+  border-radius: var(--radius-lg);
+}
+/* the cursor: a pointer only over a box itself (ProductCarousel.js hit-tests
+   the box's faces and sets .is-over-product), grab over the empty stage,
+   grabbing while dragging. Everything inside follows the stage. */
+.carousel__stage.is-over-product {
+  cursor: pointer;
+}
+.carousel__stage.is-dragging {
+  cursor: grabbing;
+}
+.carousel__stage * {
+  cursor: inherit;
+}
+.carousel__slide {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--stage-h) / 2);
+  width: var(--stage-h);
+  height: var(--stage-h);
+  will-change: transform;
+}
+.carousel__slide .product-viewer {
+  height: 100%;
+}
+/* the entrance's layer: the box rises into place on it (ProductCarousel.js),
+   between the slide's place and its float, so neither is disturbed */
+.carousel__rise {
+  position: absolute;
+  inset: 0;
+}
+/* waiting for the entrance: hidden from the first paint */
+.js .carousel[data-intro="pending"] .carousel__rise,
+.js .carousel[data-intro="pending"] .carousel__caption {
+  visibility: hidden;
+}
+/* the box's float (moved by ProductCarousel.js's physics loop) */
+.carousel__float {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* the flavour in front, under the boxes: its name and family */
+.carousel__caption {
+  display: grid;
+  justify-items: center;
+  margin: clamp(0.25rem, 1.5vh, 1rem) 0 0;
+  text-align: center;
+  color: var(--navy);
+  pointer-events: none;
+}
+.carousel__caption-text {
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  animation: carousel-caption-in 0.45s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+.carousel__caption-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 2.1rem);
+  line-height: 1;
+}
+.carousel__caption-family {
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-weight: 700;
+  font-size: clamp(0.75rem, 0.9vw, 0.9rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+/* a new flavour in front: its name rises in */
+@keyframes carousel-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel__caption-text {
+    animation: none;
+  }
+}
+/* the tiny "Drag" label that follows the pointer */
+.carousel__cursor {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 20;
+  padding: 0.3em 0.75em;
+  border-radius: var(--radius-pill);
+  background: var(--navy);
+  color: var(--cream);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (max-width: 699px) {
+  .products {
+    --stage-h: min(100vw, 60vh);
+  }
+}
+
+/* phones: no room beside the caption for the corner stickers, nor beside
+   the stacked headline for the "good mood" tag (it would cover the intro) */
+@media (max-width: 699px) {
+  .products__corners {
+    display: none;
+  }
+}

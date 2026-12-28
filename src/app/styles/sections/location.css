@@ -1,0 +1,272 @@
+/* ============================================================================
+   CHAPTER 5 — OUR ROOTS (Location.js)
+   Half copy, half map: a monochrome green topographic print of Jamshedpur
+   (public/map/jamshedpur-topo.svg) with crisp HTML labels over it.
+   ========================================================================== */
+
+.roots {
+  --topo-paper: var(--cream); /* the print shares the section's paper */
+  --topo-ink: #17702f;
+  --topo-mid: #2f8a49;
+  --topo-soft: #4f9d61;
+  position: relative;
+  display: grid;
+  background: var(--cream);
+}
+
+/* ------------------------------------------- the copy (one half) */
+.roots__copy {
+  display: grid;
+  align-content: center;
+  gap: var(--space-4);
+  padding: var(--section-pad) var(--gutter) var(--space-7);
+}
+.roots__copy > * {
+  max-width: 32rem;
+}
+.roots__text {
+  color: var(--ink-muted);
+}
+.roots__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25em 0.6em;
+  margin-top: var(--space-2);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.roots__status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--topo-mid);
+  box-shadow: 0 0 0 4px rgb(47 138 73 / 0.18);
+}
+.roots__status-note {
+  color: var(--topo-mid);
+}
+.roots__note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------- the map (the other half) */
+.topo {
+  margin: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.6rem;
+  /* edge to edge in its half: no padding, no frame */
+  padding: 0 0 var(--section-pad);
+}
+.topo__sheet {
+  /* type and the marker scale with the sheet, with readable minimums */
+  container-type: inline-size;
+  position: relative;
+  /* no panel, border or shadow: the print emerges from the page and
+     dissolves back into it. Two eased fades, across and down, multiplied
+     (intersect): every edge melts away gradually and the corners, where
+     both fade, vanish soonest. No square or ring boundary anywhere. */
+  --topo-fade-x: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.1) 5%, rgb(0 0 0 / 0.35) 11%, rgb(0 0 0 / 0.7) 18%, #000 27%, #000 73%, rgb(0 0 0 / 0.7) 82%, rgb(0 0 0 / 0.35) 89%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
+  --topo-fade-y: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 0.1) 5%, rgb(0 0 0 / 0.35) 11%, rgb(0 0 0 / 0.7) 18%, #000 27%, #000 73%, rgb(0 0 0 / 0.7) 82%, rgb(0 0 0 / 0.35) 89%, rgb(0 0 0 / 0.1) 95%, transparent 100%);
+}
+.topo__print,
+.topo__paper {
+  -webkit-mask-image: var(--topo-fade-x), var(--topo-fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--topo-fade-x), var(--topo-fade-y);
+  mask-composite: intersect;
+}
+.topo__print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* the paper: fine grain and a faint uneven wash, multiplied over the ink */
+.topo__paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .55 0 0 0 0 .42 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+.topo__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-body);
+  color: var(--topo-ink);
+  text-transform: uppercase;
+  /* labels fade with the print, but later: the centre stays crisp */
+  -webkit-mask-image: linear-gradient(to right, transparent 2%, rgb(0 0 0 / 0.5) 9%, #000 16%, #000 84%, rgb(0 0 0 / 0.5) 91%, transparent 98%), linear-gradient(to bottom, transparent 2%, rgb(0 0 0 / 0.5) 9%, #000 16%, #000 84%, rgb(0 0 0 / 0.5) 91%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 2%, rgb(0 0 0 / 0.5) 9%, #000 16%, #000 84%, rgb(0 0 0 / 0.5) 91%, transparent 98%), linear-gradient(to bottom, transparent 2%, rgb(0 0 0 / 0.5) 9%, #000 16%, #000 84%, rgb(0 0 0 / 0.5) 91%, transparent 98%);
+  mask-composite: intersect;
+}
+
+/* place names: restrained, small, widely spaced */
+.topo__label {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.topo__label > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  white-space: nowrap;
+  font-size: max(0.56rem, 1.5cqw);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  line-height: 1.2;
+  text-shadow: 0 0 2px var(--topo-paper), 0 0 4px var(--topo-paper), 0 0 8px var(--topo-paper);
+}
+.topo__label small {
+  font-size: 0.8em;
+  letter-spacing: 0.18em;
+  opacity: 0.8;
+  text-transform: none;
+}
+.topo__label--region > span {
+  font-size: max(0.62rem, 2.1cqw);
+  font-weight: 400;
+  letter-spacing: 0.6em;
+  color: var(--topo-mid);
+  opacity: 0.85;
+}
+.topo__label--river > span,
+.topo__label--water > span {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.4em;
+  color: var(--topo-mid);
+}
+.topo__label--peak > span::before {
+  content: "";
+  width: 0.9em;
+  height: 0.75em;
+  margin-bottom: 0.25em;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.topo__label--town > span {
+  font-size: max(0.5rem, 1.25cqw);
+  letter-spacing: 0.24em;
+}
+
+/* the big spaced name across the sheet, as on a printed map */
+.topo__word {
+  position: absolute;
+  left: 50%;
+  top: 58.5%;
+  translate: -50% -50%;
+  padding-left: 0.5em; /* balances the trailing letter-spacing */
+  font-family: var(--font-body);
+  font-size: max(1.2rem, 5.4cqw);
+  font-weight: 500;
+  letter-spacing: 0.5em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--topo-ink);
+  text-shadow: 0 0 6px var(--topo-paper), 0 0 14px var(--topo-paper);
+}
+
+/* the city marker: a strong green boundary ring around the city centre */
+.topo__city {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.topo__marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max(3rem, 10cqw);
+  height: max(3rem, 10cqw);
+  max-width: none; /* preflight caps svg at its 0-wide anchor */
+  translate: -50% -50%;
+  overflow: visible;
+}
+.topo__tag {
+  position: absolute;
+  left: max(1.9rem, 6cqw);
+  top: 0;
+  translate: 0 -50%;
+  display: grid;
+  gap: 0.15em;
+  padding: 0.45em 0.8em 0.5em;
+  border-left: 2px solid var(--topo-ink);
+  background: rgb(255 248 233 / 0.9);
+  white-space: nowrap;
+  font-size: max(0.58rem, 1.6cqw);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.15;
+}
+.topo__tag small {
+  font-size: 0.78em;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: var(--topo-soft);
+}
+
+.topo__credit {
+  padding-inline: var(--gutter);
+  font-size: 0.66rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* ------------------------------------------- two halves side by side */
+@media (min-width: 900px) {
+  .roots {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding-block: var(--section-pad);
+  }
+  .roots__copy {
+    padding: 0 var(--gutter);
+  }
+  .topo {
+    padding: 0;
+  }
+}
+
+/* small sheets (phones): keep the hierarchy, drop the finest labels */
+@container (max-width: 520px) {
+  .topo__label--town,
+  .topo__label--river,
+  .topo__label--water,
+  .topo__label small {
+    display: none;
+  }
+  .topo__label > span {
+    letter-spacing: 0.2em;
+  }
+  .topo__label--region > span {
+    letter-spacing: 0.4em;
+  }
+  .topo__tag {
+    left: 1.6rem;
+    padding: 0.35em 0.55em 0.4em;
+    letter-spacing: 0.08em;
+  }
+  .topo__word {
+    letter-spacing: 0.5em;
+    padding-left: 0.5em;
+  }
+}

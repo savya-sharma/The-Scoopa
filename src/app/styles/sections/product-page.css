@@ -1,0 +1,787 @@
+/* ============================================================================
+   A PRODUCT'S OWN PAGE (ProductExperience.js) + THE FLYING BOX (ProductFlight.js)
+   The box's place at the top of the page is set by two variables, shared by
+   the page and the flight's probe, so the flying box knows where to land
+   before the page exists:
+     --pdp-box  the box slot's size     --pdp-cy  the slot's centre (from the top)
+   ========================================================================== */
+
+:root {
+  --pdp-box: min(84svh, 100vw, 920px);
+  --pdp-cy: 69svh;
+}
+@media (max-width: 699px) {
+  :root {
+    --pdp-box: min(116vw, 58svh);
+    --pdp-cy: 60svh;
+  }
+}
+/* phones on their side: a smaller box, low on the screen, clear of the name */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --pdp-box: 74svh;
+    --pdp-cy: 64svh;
+  }
+}
+
+/* the slider's, the flying and the page's boxes are drawn identically */
+.pdp__box-slot .pack,
+.flight__box .pack {
+  --u: 70cqmin;
+}
+
+/* ------------------------------------------------------------ the flight */
+.flight {
+  position: fixed;
+  inset: 0;
+  /* under the navigation, above everything else */
+  z-index: calc(var(--z-nav) - 1);
+  pointer-events: none;
+  visibility: hidden;
+}
+.flight.is-active {
+  visibility: visible;
+  pointer-events: auto; /* nothing underneath is clickable mid-flight */
+}
+.flight__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  opacity: 0;
+}
+.flight__box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.flight__float {
+  position: absolute;
+  inset: 0;
+}
+.flight__probe {
+  position: fixed;
+  left: calc(50% - var(--pdp-box) / 2);
+  top: calc(var(--pdp-cy) - var(--pdp-box) / 2);
+  width: var(--pdp-box);
+  height: var(--pdp-box);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------- the page */
+.pdp {
+  --accent: var(--orange);
+  position: relative;
+  background: var(--cream);
+}
+.pdp__scroll {
+  position: relative;
+  z-index: 1;
+}
+.pdp__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.pdp__spacer {
+  height: 160svh; /* = the scroll timeline's 160 units: A, B and a short hold */
+}
+
+/* the flavour's name: huge, condensed, across the upper middle */
+.pdp__title {
+  position: absolute;
+  inset: calc(var(--nav-h) + 1svh) 0 auto;
+  z-index: 1;
+  margin: 0;
+  padding-inline: var(--gutter);
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* sized by its longest word (--chars) to fit between the gutters (Bagel's
+     capitals run up to ~0.65 em wide), capped by the screen's height */
+  font-size: min(calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.68)), 23svh, 16rem);
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--accent);
+  transform-origin: 50% 50%;
+}
+.pdp__title-text {
+  display: block;
+}
+/* a word never breaks between its letters (SplitText's letters are
+   inline blocks, which otherwise may) */
+.pdp__word,
+.pdp__word-mask {
+  white-space: nowrap;
+}
+.pdp__word-mask {
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+/* the box (moved by the scroll timeline: .pdp__box-move) */
+.pdp__box-slot {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - var(--pdp-box) / 2);
+  top: calc(var(--pdp-cy) - var(--pdp-box) / 2);
+  width: var(--pdp-box);
+  height: var(--pdp-box);
+  pointer-events: none;
+}
+.pdp__box-move,
+.pdp__box-float {
+  position: absolute;
+  inset: 0;
+}
+.pdp__box-slot .product-viewer {
+  height: 100%;
+}
+
+/* the two small texts either side of the box */
+.pdp__aside {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--pdp-cy) - 16svh);
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 0.85rem + 1.1vw, 2rem);
+  line-height: 1.1;
+  color: var(--navy);
+}
+.pdp__aside span {
+  display: block;
+}
+.pdp__aside--left {
+  left: calc(var(--gutter) * 1.5);
+}
+.pdp__aside--right {
+  right: calc(var(--gutter) * 1.5);
+  text-align: right;
+}
+
+.pdp__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.6em 1.15em 0.6em 0.9em;
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  color: var(--navy);
+  box-shadow: inset 0 0 0 2.5px var(--navy), 0 4px 0 var(--navy);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--fs-small);
+  transition: transform 0.3s var(--ease-pop), box-shadow 0.3s;
+}
+.pdp__stage > .pdp__back {
+  position: absolute;
+  z-index: 4;
+  left: var(--gutter);
+  bottom: clamp(1.25rem, 4svh, 2.5rem);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pdp__back:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 0 0 2.5px var(--navy), 0 6px 0 var(--navy);
+  }
+}
+.pdp__back:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2.5px var(--navy), 0 2px 0 var(--navy);
+}
+
+.pdp__cue {
+  position: absolute;
+  z-index: 3;
+  right: var(--gutter);
+  bottom: clamp(1.75rem, 5svh, 3rem);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.pdp__cue-in {
+  display: block;
+}
+
+/* ------------------------------------------------------------ the details */
+/* below the stage, once it has scrolled away: one wide cream sheet over the
+   burst, in the site's sticker style (navy outlines, solid offset shadows) */
+.pdp__info {
+  --ink-line: 2.5px solid var(--navy);
+  /* the flavour's colour, lightened, for tints */
+  --tint: color-mix(in oklab, var(--accent) 22%, var(--cream));
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: clamp(4rem, 9vw, 7.5rem);
+  width: min(100% - 2 * var(--gutter), 78rem);
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6rem) clamp(1.25rem, 5vw, 5rem) clamp(4rem, 8vw, 7rem);
+  border: var(--ink-line);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--cream);
+  color: var(--navy);
+}
+.pdp__doodle {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* 1 · the flavour */
+.pdp__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(3rem, 6vw, 6rem);
+}
+.pdp__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: var(--space-4);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.pdp__kicker-dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--navy);
+}
+.pdp__lead {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 1.4rem + 3vw, 4.4rem);
+  line-height: 0.98;
+  letter-spacing: var(--track-display);
+  text-wrap: balance;
+}
+.pdp__notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.pdp__note {
+  padding: 0.35em 1em 0.4em;
+  border: var(--ink-line);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--cream);
+  box-shadow: 3px 4px 0 var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.35rem);
+  rotate: -4deg;
+}
+.pdp__note:nth-child(2n) {
+  rotate: 3deg;
+  background: var(--yellow);
+  color: var(--navy);
+}
+
+.pdp__photo {
+  position: relative;
+  margin: 0 clamp(0.5rem, 3vw, 2.5rem) 0 clamp(1rem, 4vw, 3rem);
+}
+.pdp__photo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--navy);
+  border-radius: 32px;
+  background: var(--tint);
+  box-shadow: 8px 10px 0 var(--navy);
+  rotate: 2.5deg;
+}
+.pdp__photo-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.pdp__photo-caption {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  padding: 0.25em 0.75em;
+  border-radius: var(--radius-pill);
+  background: rgb(255 248 233 / 0.9);
+  font-size: 0.8rem;
+}
+.pdp__photo-seal {
+  position: absolute;
+  z-index: 2;
+  right: -6%;
+  top: -7%;
+  width: clamp(5rem, 9vw, 7.5rem);
+  rotate: 12deg;
+  filter: drop-shadow(3px 4px 0 var(--navy));
+}
+.pdp__photo-seal img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdp__photo-bit {
+  position: absolute;
+  z-index: 2;
+  width: calc(var(--s, 1) * clamp(3.2rem, 5vw, 4.6rem));
+}
+.pdp__photo-bit > * {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdp__photo-bit--0 {
+  left: -8%;
+  bottom: 12%;
+}
+.pdp__photo-bit--1 {
+  right: -4%;
+  bottom: -6%;
+}
+.pdp__photo-note {
+  position: absolute;
+  z-index: 3;
+  left: -10%;
+  top: -9%;
+  padding: 0.3em 0.85em 0.35em;
+  border: 2.5px solid var(--navy);
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow: 3px 4px 0 var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.2rem);
+  white-space: nowrap;
+  rotate: -8deg;
+}
+.pdp__photo-arrow {
+  z-index: 3;
+  left: -6%;
+  top: -2%;
+  width: clamp(4.5rem, 8vw, 6.5rem);
+}
+
+/* 2 · the facts */
+.pdp__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin: 0;
+}
+.pdp__fact {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-5);
+  min-height: 11rem;
+  padding: var(--space-5);
+  border: var(--ink-line);
+  border-radius: 26px;
+  box-shadow: 5px 7px 0 var(--navy);
+  background: var(--tint);
+}
+.pdp__fact:nth-child(1) { rotate: -1.5deg; }
+.pdp__fact:nth-child(2) { rotate: 1deg; background: var(--yellow); }
+.pdp__fact:nth-child(3) { rotate: -0.8deg; background: color-mix(in oklab, var(--pink) 30%, var(--cream)); }
+.pdp__fact:nth-child(4) { rotate: 1.6deg; background: var(--blue); color: var(--cream); }
+.pdp__fact dt {
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.pdp__fact dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1rem + 0.9vw, 1.9rem);
+  line-height: 1.05;
+}
+
+/* 3 · on the pack: a blue panel (the hero's colour) with a nutrition label */
+.pdp__pack {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: clamp(2rem, 5vw, 4.5rem);
+  border: 3px solid var(--navy);
+  border-radius: 36px;
+  background: var(--blue);
+  color: var(--cream);
+  box-shadow: 8px 10px 0 var(--navy);
+}
+.pdp__pack-swirls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.08);
+  stroke-width: 14;
+  pointer-events: none;
+}
+.pdp__pack-copy,
+.pdp__label {
+  position: relative;
+}
+.pdp__pack-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h2);
+  line-height: 0.95;
+  color: var(--yellow);
+}
+.pdp__pack-text {
+  max-width: 30rem;
+  margin-block: var(--space-4) var(--space-6);
+  color: var(--cream-muted);
+}
+.pdp__pack-list {
+  display: grid;
+  margin: 0;
+}
+.pdp__pack-list > div {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.7fr) 1.3fr;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-top: 2px dashed rgb(255 248 233 / 0.3);
+}
+.pdp__pack-list > div:last-child {
+  border-bottom: 2px dashed rgb(255 248 233 / 0.3);
+}
+.pdp__pack-list dt {
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.pdp__pack-list dd {
+  margin: 0;
+  font-weight: 500;
+}
+/* a nutrition label: cream card, heavy rules */
+.pdp__label {
+  position: relative;
+  overflow: hidden;
+  background: var(--cream);
+  color: var(--navy);
+  border: 3px solid var(--navy);
+  border-radius: 22px;
+  box-shadow: 6px 8px 0 var(--navy);
+  rotate: 1.5deg;
+}
+.pdp__nutrition {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pdp__nutrition caption {
+  /* a table caption can't be flex (it would shrink to its content) */
+  display: table-caption;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  background: var(--yellow);
+  border-bottom: 3px solid var(--navy);
+  text-align: left;
+  color: var(--navy);
+}
+.pdp__nutrition caption span {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  line-height: 1;
+}
+.pdp__nutrition caption small {
+  float: right;
+  margin-top: 0.55em;
+  margin-left: var(--space-3);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-weight: 700;
+  font-size: var(--fs-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.pdp__nutrition th,
+.pdp__nutrition td {
+  padding: 0.6em var(--space-5);
+  border-top: 1.5px solid var(--line);
+  text-align: left;
+  font-weight: 500;
+}
+.pdp__nutrition tr:first-child th,
+.pdp__nutrition tr:first-child td {
+  border-top: 6px solid var(--navy);
+}
+.pdp__nutrition tr.is-sub th {
+  padding-left: calc(var(--space-5) + 1.1em);
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+.pdp__nutrition td {
+  text-align: right;
+  font-family: var(--font-display);
+}
+
+/* 4 · the invitation */
+.pdp__cta {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+  text-align: center;
+}
+.pdp__cta-title {
+  max-width: 16ch;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 1.4rem + 3.6vw, 5rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.pdp__cta-text {
+  max-width: 30rem;
+  color: var(--ink-muted);
+  font-size: var(--fs-lead);
+}
+.pdp__cta-rays {
+  left: calc(50% - min(26vw, 22rem));
+  top: -1.5rem;
+  width: clamp(2.8rem, 5vw, 4rem);
+}
+.pdp__cta-bits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pdp__cta-bit {
+  position: absolute;
+  width: calc(var(--s, 1) * clamp(3rem, 5vw, 4.6rem));
+}
+.pdp__cta-bit > * {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdp__cta-bit--0 { left: 4%; top: 18%; }
+.pdp__cta-bit--1 { right: 6%; top: 6%; }
+.pdp__cta-bit--2 { right: 12%; bottom: 8%; }
+.pdp__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: var(--space-3);
+  padding: 0.8em 1.6em 0.85em;
+  border: 2.5px solid var(--navy);
+  border-radius: var(--radius-pill);
+  background: var(--yellow);
+  color: var(--navy);
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+  box-shadow: 4px 6px 0 var(--navy);
+  transition: transform 0.3s var(--ease-pop), box-shadow 0.3s var(--ease-pop);
+}
+.pdp__button svg {
+  transition: transform 0.3s var(--ease-pop);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pdp__button:hover {
+    transform: translate(-2px, -3px);
+    box-shadow: 6px 9px 0 var(--navy);
+  }
+  .pdp__button:hover svg {
+    transform: translateX(4px);
+  }
+}
+.pdp__button:active {
+  transform: translate(2px, 3px);
+  box-shadow: 2px 3px 0 var(--navy);
+}
+.pdp__disclaimer {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+}
+
+/* ---------------------------------------------------------- smaller screens */
+@media (max-width: 999px) {
+  .pdp__info {
+    width: auto;
+    margin-inline: clamp(0.5rem, 2vw, 1rem);
+  }
+  .pdp__intro,
+  .pdp__pack {
+    grid-template-columns: 1fr;
+  }
+  .pdp__photo {
+    width: min(100% - 2rem, 30rem);
+    margin: 1.5rem auto 0;
+  }
+  .pdp__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pdp__label {
+    max-width: 28rem;
+  }
+}
+@media (max-width: 699px) {
+  .pdp__title {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.68)), 18svh);
+  }
+  .pdp__aside {
+    top: auto;
+    bottom: calc(clamp(1.25rem, 4svh, 2.5rem) + 3.6rem);
+    max-width: calc(50% - var(--gutter) - 0.5rem);
+    font-size: 0.92rem;
+  }
+  .pdp__aside--left,
+  .pdp__aside--right {
+    inset-inline: var(--gutter) auto;
+  }
+  .pdp__aside--right {
+    inset-inline: auto var(--gutter);
+  }
+  .pdp__cue {
+    display: none;
+  }
+  .pdp__fact {
+    min-height: 8.5rem;
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+  .pdp__fact dd {
+    font-size: 1.15rem;
+  }
+  .pdp__pack {
+    padding: 1.75rem 1.25rem;
+    box-shadow: 5px 7px 0 var(--navy);
+  }
+  .pdp__pack-list > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+  .pdp__label {
+    rotate: 0deg;
+  }
+  /* phone: the bits sit in a band of their own above the heading */
+  .pdp__cta {
+    padding-top: 5.5rem;
+  }
+  .pdp__cta-bit--0 { left: 8%; top: 0.5rem; }
+  .pdp__cta-bit--1 { right: 8%; top: 0; }
+  .pdp__cta-bit--2 { display: none; }
+  .pdp__cta-rays { left: calc(50% - 1.6rem); top: 1.5rem; }
+}
+
+/* phones on their side: the name smaller, the small texts low either side */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pdp__title {
+    font-size: min(calc((100vw - 2 * var(--gutter)) / (var(--chars) * 0.68)), 19svh);
+  }
+  .pdp__aside {
+    top: auto;
+    bottom: calc(clamp(1.25rem, 4svh, 2.5rem) + 3.4rem);
+    font-size: 1rem;
+  }
+}
+
+/* reduced motion: no scroll choreography, so no scroll room for it */
+@media (prefers-reduced-motion: reduce) {
+  .pdp__spacer {
+    display: none;
+  }
+  .pdp__stage {
+    position: relative;
+  }
+}
+
+/* ------------------------------------------------------ the radial burst
+   (components/ui/RadialBurst.js) behind the stage and the details: two tones
+   of the flavour's own colour, centred on the box and turning slowly. Its
+   layer spans .pdp__top; the burst itself sticks to the screen inside it. */
+.pdp__top {
+  position: relative;
+}
+.pdp__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.pdp__burst,
+.flight__burst {
+  --burst-a: color-mix(in oklab, var(--accent) 34%, #fff4d6);
+  --burst-b: color-mix(in oklab, var(--accent) 56%, #fff4d6);
+  /* where supported: the flavour's own hue at full strength, just lightened, so the burst stays vivid */
+  --burst-a: oklch(from var(--accent) 0.93 calc(c * 0.75) h);
+  --burst-b: oklch(from var(--accent) 0.84 calc(c * 1.05) h);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.pdp__burst .radial-burst__svg,
+.flight__burst .radial-burst__svg {
+  position: absolute;
+  /* a square much larger than the screen, centred on the box, so it covers every corner while it turns */
+  width: 260vmax;
+  max-width: none; /* the global svg { max-width: 100% } would squash it */
+  max-height: none;
+  height: 260vmax;
+  left: calc(50% - 130vmax);
+  top: calc(var(--pdp-cy) - 130vmax);
+  animation: pdp-burst-in 0.9s var(--ease-pop, cubic-bezier(0.34, 1.56, 0.64, 1)) both,
+    pdp-burst-spin 90s linear var(--burst-phase, 0s) infinite; /* 90s = BURST_TURN_MS */
+}
+/* arriving by flight: the flight's backdrop already shows this burst, so the page's is simply there */
+.pdp__burst.is-handed-over .radial-burst__svg,
+.flight__burst .radial-burst__svg {
+  animation: pdp-burst-spin 90s linear var(--burst-phase, 0s) infinite;
+}
+/* the flight's burst fills the fixed flight layer */
+.flight__burst {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+@keyframes pdp-burst-in {
+  from { opacity: 0; scale: 0.6; }
+}
+@keyframes pdp-burst-spin {
+  to { rotate: 1turn; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdp__burst .radial-burst__svg,
+  .flight__burst .radial-burst__svg { animation: none; }
+}

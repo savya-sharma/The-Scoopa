@@ -1,0 +1,150 @@
+/* ============================================================================
+   THE MAKING (Manufacturing.js) — a horizontal section, after the reference:
+   a headline on the left, lemons off the bottom-left corner, four pairs of
+   overlapping photos with a short note under each, joined by hand-drawn
+   orange arrows. The section fills the screen and is pinned; the track
+   slides sideways as the page scrolls.
+
+   Everything sits on a 1060 × 295 frame, in frame px × --u
+   (one frame px): the screen's height / 295, but never so big that the
+   headline (≈ 215 frame px wide) outgrows a narrow screen. The frame is
+   centred on the screen's height; the lemons sit on its bottom edge.
+   ========================================================================== */
+
+.making {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  background: var(--cream);
+  color: var(--navy);
+  overflow: clip;
+}
+
+.making__track {
+  /* --u: the pictures' frame px: the screen's height / 295, but on narrow
+     portrait screens never so big that a pair outgrows the width
+     (100vw / 160), so the strip fills the height instead of sitting in a
+     band. --uh: the headline's, never so big that it (≈ 215 frame px wide)
+     outgrows the screen. The same on wide screens (the height decides). */
+  --u: min(100svh / 295, 100vw / 160);
+  --uh: min(100svh / 295, 100vw / 235);
+  position: relative;
+  width: calc(1060 * var(--u));
+  height: 100%;
+  will-change: transform;
+}
+
+.making__frame {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 147.5 * var(--u));
+  width: 100%;
+  height: calc(295 * var(--u));
+}
+
+/* ---------- the headline ---------- */
+.making__copy {
+  position: absolute;
+  left: calc(12 * var(--uh));
+  top: calc(84 * var(--u));
+  z-index: 3;
+}
+.making__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(22.5 * var(--uh));
+  line-height: 1.04;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--navy);
+}
+.making__line {
+  display: block;
+}
+.making__text {
+  margin: calc(12 * var(--uh)) 0 0 calc(4 * var(--uh));
+  font-family: var(--font-body);
+  font-size: max(0.8rem, calc(7.2 * var(--uh)));
+  line-height: 1.35;
+  color: var(--navy);
+}
+
+/* ---------- the pairs ---------- */
+.making__pair {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+/* one photo: placed and turned inline (Manufacturing.js), cropped to fill */
+.making__photo {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  background: var(--cream-deep);
+}
+.making__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  scale: var(--zoom, 1);
+}
+
+/* ---------- the lemons: four in a cluster covering the screen's bottom-left corner ---------- */
+.making__lemons {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(180 * var(--u));
+  height: calc(100 * var(--u));
+  pointer-events: none;
+}
+.making__lemon {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc((var(--y) - 195) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: auto;
+  /* a soft edge so each lemon reads apart from the one behind it */
+  filter: drop-shadow(calc(-1.2 * var(--u)) calc(-1 * var(--u)) calc(2.5 * var(--u)) rgb(150 110 0 / 0.28));
+}
+/* the ones further back a shade deeper */
+.making__lemon:nth-child(1) { filter: brightness(0.93) drop-shadow(calc(-1.2 * var(--u)) calc(-1 * var(--u)) calc(2.5 * var(--u)) rgb(150 110 0 / 0.28)); }
+.making__lemon:nth-child(2) { filter: brightness(0.97) drop-shadow(calc(-1.2 * var(--u)) calc(-1 * var(--u)) calc(2.5 * var(--u)) rgb(150 110 0 / 0.28)); }
+
+/* ---------- the hand-drawn arrows (the About section's orange strokes) ---------- */
+.making__drawings {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---------- a short note under each pair ---------- */
+.making__note {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  z-index: 3;
+  margin: 0;
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: max(0.72rem, calc(6 * var(--u)));
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--navy);
+}

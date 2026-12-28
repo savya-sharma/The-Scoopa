@@ -1,0 +1,338 @@
+/* ============================================================================
+   ABOUT US (AboutUs.js): the brand story on a light ground: blue Bagel type,
+   orange hand-drawn strokes, faint rings. The chapters alternate sides; ONE
+   orange line (path built in JS from the layout, drawn by the scroll) runs
+   from under the head past every chapter's ring to the outro. The head:
+   a three-line headline with the "power of scoop" sticker and the intro,
+   and two loose stickers round it (a row under it, narrower).
+   Phones: one column set left, the line down the left edge.
+   ========================================================================== */
+.about-us {
+  --ring: clamp(10rem, 5rem + 9vw, 15rem);
+  position: relative;
+  z-index: 2;
+  background: var(--cream);
+  color: var(--blue);
+  padding-block: clamp(5rem, 10vw, 9rem) clamp(6rem, 10vw, 9rem);
+  overflow-x: clip;
+}
+
+/* the faint rings in the ground */
+.about-us__ring {
+  position: absolute;
+  aspect-ratio: 1.35;
+  border: 1.5px solid rgb(31 79 216 / 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.about-us__ring::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: inherit;
+  border-radius: inherit;
+}
+.about-us__ring--a {
+  width: max(60vw, 520px);
+  left: -26%;
+  top: 6%;
+}
+.about-us__ring--b {
+  width: max(56vw, 480px);
+  right: -24%;
+  top: 46%;
+}
+
+/* ----- the head: a big three-line headline, the "power of scoop" sticker
+   and the intro on its second line, the third line on the right ----- */
+.about-us__head {
+  position: relative;
+  container-type: inline-size; /* the headline sizes from the head's width */
+}
+.about-us__label {
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 0.8rem;
+}
+.about-us__headline {
+  display: grid;
+  font-family: var(--font-display);
+  font-weight: 400;
+  /* line 1 ("more than an ice cream", ~12.4em) fits inside the page's padding */
+  font-size: clamp(2.3rem, 7.7cqi, 8.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.about-us__line {
+  display: block;
+  white-space: nowrap;
+}
+.about-us__line--3 {
+  justify-self: end;
+}
+/* the "power of scoop" sticker, over the second line's end */
+.about-us__head > .about-sticker--power {
+  left: 43%;
+  top: 33%;
+  width: clamp(7rem, 11vw, 11.5rem);
+  rotate: -8deg;
+}
+.about-us__intro {
+  position: absolute;
+  left: 58%;
+  top: 45%;
+  max-width: 26ch;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* ----- the head's stickers (aboutStickers.js) ----- */
+.about-sticker {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.about-sticker__in {
+  display: block;
+  transition: scale 0.5s var(--ease-out, ease), rotate 0.5s var(--ease-out, ease);
+}
+.about-sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* a wiggle under the cursor */
+@media (hover: hover) {
+  .about-sticker:hover .about-sticker__in {
+    scale: 1.1;
+    rotate: 7deg;
+  }
+}
+/* the loose ones: placed round the head on wide screens; a row below it otherwise */
+.about-sticker--loose {
+  display: none;
+}
+.about-us__strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem 1.4rem;
+  margin-top: clamp(2rem, 6vw, 3rem);
+}
+.about-us__strip .about-sticker {
+  position: relative;
+  width: clamp(3.2rem, 9vw, 4.6rem);
+}
+.about-us__strip .about-sticker--embrace {
+  width: clamp(6.5rem, 18vw, 8.5rem);
+}
+@media (max-width: 999px) {
+  /* too narrow for the intro beside the headline: it sits under it */
+  .about-us__intro {
+    position: static;
+    margin-top: 1.4rem;
+    max-width: 40ch;
+  }
+}
+@media (max-width: 700px) {
+  .about-us__line {
+    white-space: normal;
+  }
+  .about-us__line--3 {
+    justify-self: start;
+  }
+  .about-us__head > .about-sticker--power {
+    position: relative;
+    left: auto;
+    top: auto;
+    margin-top: 1.2rem;
+    width: 8.5rem;
+  }
+  .about-us__intro {
+    position: static;
+    margin-top: 1.2rem;
+  }
+}
+@media (min-width: 1000px) {
+  .about-us__strip {
+    display: none;
+  }
+  .about-sticker--loose {
+    display: block;
+  }
+  /* the sun rising just before "a treat"; "embrace your sweetness" under
+     the second line, across from it */
+  .about-us__head > .about-sticker--sun { right: 31.5%; top: 77%; width: clamp(4.5rem, 7vw, 7.5rem); }
+  .about-us__head > .about-sticker--embrace { left: 1%; top: 79%; width: clamp(9rem, 15vw, 16rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-sticker__in {
+    transition: none;
+  }
+}
+
+/* ----- the story ----- */
+.about-us__story {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* the body holds the head, the story and the outro; the line sits behind */
+.about-us__body {
+  position: relative;
+  isolation: isolate;
+}
+.about-us__path {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* the ribbon: one bold royal-blue brush stroke (its width is set in JS from
+   the layout: up to ~68px wide screens, 16px phones; the brush edge is the
+   SVG filter in AboutUs.js) */
+.about-us__path-line {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 40px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden; /* shown once the scroll starts drawing it */
+}
+
+/* room between the parts for the ribbon's sweeps and loops */
+.about-us__story {
+  margin-top: clamp(7rem, 13vw, 12rem);
+}
+.about-us__step + .about-us__step {
+  margin-top: clamp(7rem, 12vw, 12rem);
+}
+
+/* a chapter: the ring, then the words, centred in its half */
+.about-chapter {
+  width: 38%;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.about-chapter--right {
+  margin-left: auto;
+}
+.about-chapter__ring {
+  width: var(--ring);
+  aspect-ratio: 1;
+  padding: 7px;
+  border: 1.5px solid rgb(31 79 216 / 0.3);
+  border-radius: 50%;
+}
+.about-chapter__media {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cream-deep);
+}
+/* the illustrated scene fills its circle (it brings its own backdrop) */
+.about-chapter__scene {
+  width: 100%;
+  height: 100%;
+}
+.about-chapter__scene svg {
+  display: block;
+}
+.about-chapter__body {
+  margin-top: clamp(1rem, 1.8vw, 1.5rem);
+  display: grid;
+  justify-items: center;
+}
+.about-chapter__year {
+  display: inline-block;
+  padding: 0.35em 0.95em 0.3em;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: var(--fs-label);
+  font-weight: 800;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+.about-chapter__title {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 1.1rem + 2.2vw, 3.1rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--blue);
+  text-wrap: balance;
+}
+.about-chapter__text {
+  max-width: 36ch;
+  margin-top: 0.8rem;
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.about-us__outro {
+  margin-top: clamp(7rem, 12vw, 11rem);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 1.1rem + 2.4vw, 3.2rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--orange);
+  text-wrap: balance;
+}
+
+
+/* phones: one column, the arrows straight down */
+@media (max-width: 699px) {
+  .about-us__ring--a,
+  .about-us__ring--b {
+    width: 140vw;
+  }
+  /* set left, clear of the line down the left edge */
+  .about-chapter {
+    width: 100%;
+    padding-left: 3rem;
+    justify-items: start;
+    text-align: left;
+  }
+  .about-chapter__body {
+    justify-items: start;
+  }
+  .about-chapter__text {
+    max-width: none;
+  }
+  .about-us__story {
+    margin-top: 6rem;
+  }
+  .about-us__step + .about-us__step {
+    margin-top: 9rem; /* room for the ribbon's loop */
+  }
+  .about-us__outro {
+    margin-top: 6.5rem;
+  }
+}

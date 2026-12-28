@@ -1,0 +1,291 @@
+/* ============================================================================
+   THE OPENING SCREEN (SplashHero.js): a bold blue poster. SCOOP SMILE REPEAT
+   tall along the bottom, the Scoopa box standing over it, a short intro on
+   the left, flavour thumbnails and copy on the right, three yellow
+   hand-drawn doodles.
+   Stacking, back to front: swirls 0 · headline 1 (with the rays) · copy 3
+   (with the zigzag and the coil) · box 4.
+   The section is a size container: everything is placed in cqw / cqh.
+   ========================================================================== */
+.splash-hero {
+  --hero-blue: var(--blue);
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  container-type: size;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--hero-blue);
+  color: var(--cream);
+}
+
+/* ----- faint contour lines ----- */
+.splash-hero__swirls {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+/* ----- the headline: fitted and stretched by SplashHero.js ----- */
+.splash-hero__title {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: -0.6cqh; /* until the fit stands it on the bottom edge (inline top) */
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.splash-hero__title-inner {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.1em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 100px; /* replaced by the fit */
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+/* each word is the mask its letters rise out of (down to their stretched
+   feet: --below, set by the fit) */
+.splash-hero__word {
+  display: inline-flex;
+  align-items: flex-start;
+  clip-path: inset(-60% -15% calc(-1 * var(--below, 0px)) -15%);
+}
+.splash-hero__title.is-soft .splash-hero__word {
+  clip-path: none;
+}
+/* the ch takes the soft-letter springs (lib/softLetters.js), its glyph the
+   stretch (--k, from the fit), pivoting on the cap line */
+.splash-hero__ch {
+  display: inline-block;
+  transform-origin: 50% var(--cap, 0);
+}
+.splash-hero__glyph {
+  display: inline-block;
+  transform: scaleY(var(--k, 1));
+  transform-origin: 50% var(--cap, 0);
+}
+.splash-hero__title.is-soft .splash-hero__ch {
+  will-change: transform;
+}
+
+/* ----- the copy either side ----- */
+.splash-hero__left,
+.splash-hero__right {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--nav-h) + 11cqh);
+  width: min(26cqw, 24rem);
+}
+.splash-hero__left {
+  left: 4.5cqw;
+}
+.splash-hero__right {
+  right: 4.5cqw;
+  text-align: right;
+}
+.splash-hero__intro,
+.splash-hero__side {
+  font-size: clamp(1.1rem, 1.75cqw, 1.9rem);
+  line-height: 1.22;
+  font-weight: 600;
+  color: #fff;
+  text-wrap: pretty;
+}
+.splash-hero__side {
+  margin-top: 13cqh;
+  margin-left: auto;
+  max-width: 22cqw;
+}
+
+/* round outline thumbnails */
+.splash-hero__thumb {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.06);
+  transition: border-color 0.3s, background-color 0.3s, scale 0.4s var(--ease-out, ease);
+}
+
+/* flavour thumbnails */
+.splash-hero__thumbs {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.9cqw;
+}
+.splash-hero__thumb {
+  width: clamp(56px, 5.8cqw, 92px);
+  aspect-ratio: 1;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+.splash-hero__thumb img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.25));
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* hover devices only (on a touch screen the hover would stick after a tap) */
+@media (hover: hover) and (pointer: fine) {
+  .splash-hero__thumb:hover {
+    border-color: #fff;
+    scale: 1.06;
+  }
+}
+.splash-hero__thumb.is-on {
+  border: 2.5px solid #fff;
+  background: rgb(255 255 255 / 0.18);
+}
+.splash-hero__thumb:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* ----- the yellow doodles (lib/heroDoodles.js places and sizes them) ----- */
+.splash-hero__copy {
+  position: relative;
+}
+.splash-hero__doodle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.splash-hero__doodle-art {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.splash-hero__doodle-art svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ----- the box ----- */
+.splash-hero__box {
+  --s: 64cqh; /* PackBox draws the box at 64 % of this square */
+  position: absolute;
+  z-index: 4;
+  width: var(--s);
+  aspect-ratio: 1;
+  left: calc(50cqw - var(--s) / 2);
+  top: calc(52cqh - var(--s) / 2);
+}
+.splash-hero__box-drift,
+.splash-hero__box-drift > div,
+.splash-hero__box-rise,
+.splash-hero__box-float,
+.splash-hero__box-swap {
+  position: absolute;
+  inset: 0;
+}
+/* a flavour swap: the leaving and arriving boxes share the slot */
+.splash-hero__swap {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.splash-hero__box-float {
+  filter: drop-shadow(0 2.6cqh 2.4cqh rgb(6 20 70 / 0.45));
+}
+
+/* ----- tall screens (phones): a word a line, thumbnails down the side ----- */
+@media (max-aspect-ratio: 85 / 100) {
+  .splash-hero__title {
+    bottom: 2.5cqh;
+  }
+  .splash-hero__title-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    line-height: 0.82;
+  }
+  .splash-hero__left {
+    top: calc(var(--nav-h) + 2.5cqh);
+    width: 60cqw;
+  }
+  .splash-hero__intro {
+    font-size: clamp(1rem, 4.4cqw, 1.3rem);
+  }
+  .splash-hero__side,
+  .splash-hero__doodle {
+    display: none;
+  }
+  .splash-hero__right {
+    top: calc(var(--nav-h) + 2.5cqh);
+    width: auto;
+  }
+  .splash-hero__thumbs {
+    flex-direction: column;
+    gap: 2.2cqw;
+  }
+  .splash-hero__thumb {
+    width: clamp(48px, 14cqw, 76px);
+  }
+  /* the box stands clear above the headline (which takes up to ~40% of
+     the height along the bottom) */
+  .splash-hero__box {
+    --s: min(112cqw, 52cqh);
+    top: calc(40cqh - var(--s) / 2);
+  }
+}
+
+/* tablets held upright (iPad and the like): the phone layout, with the copy
+   and thumbnails grown to the screen, and the box a touch higher */
+@media (max-aspect-ratio: 85 / 100) and (min-width: 700px) {
+  .splash-hero__left {
+    top: calc(var(--nav-h) + 3.5cqh);
+    width: 48cqw;
+  }
+  .splash-hero__intro {
+    font-size: clamp(1.3rem, 3.1cqw, 2.1rem);
+  }
+  .splash-hero__right {
+    top: calc(var(--nav-h) + 3.5cqh);
+  }
+  .splash-hero__thumb {
+    width: clamp(64px, 9.5cqw, 104px);
+  }
+  .splash-hero__box {
+    --s: min(112cqw, 50cqh);
+    top: calc(36cqh - var(--s) / 2);
+  }
+}
+
+/* phones on their side (short landscape): exactly the screen's height (no
+   minimum, so the headline stays on screen), only the intro and thumbnails */
+@media (orientation: landscape) and (max-height: 500px) {
+  .splash-hero {
+    min-height: 0;
+  }
+  .splash-hero__left,
+  .splash-hero__right {
+    top: calc(var(--nav-h) + 4cqh);
+  }
+  .splash-hero__intro {
+    font-size: clamp(0.95rem, 1.6cqw, 1.2rem);
+  }
+  .splash-hero__side,
+  .splash-hero__doodle {
+    display: none;
+  }
+  .splash-hero__thumb {
+    width: clamp(44px, 5.4cqw, 60px);
+  }
+}

@@ -1,0 +1,227 @@
+/* ============================================================================
+   CHAPTER 6 — PART OF NAV (ParentBrand.js), in the opening screen's look:
+   royal blue, faint contour swirls, cream Bagel type, yellow hand-drawn
+   doodles. The copy on the left; on the right the emblem: NAV's ring (its
+   name turning round it) round Scoopa's yellow disc, a hand-drawn arrow and
+   a note pointing at it. Narrower: one column, the emblem under the copy.
+   ========================================================================== */
+
+.brand {
+  position: relative;
+  padding-block: var(--section-pad);
+  background: var(--blue);
+  color: var(--cream);
+  overflow: clip;
+}
+.brand__swirls {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.brand__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-8) clamp(2rem, 6vw, 6rem);
+}
+
+/* ----- the copy ----- */
+.brand__copy {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}
+.brand__label {
+  color: var(--yellow);
+}
+.brand__title-wrap {
+  position: relative;
+  /* the headline's size, so the doodles are placed in its em */
+  font-size: clamp(2.8rem, 1.6rem + 4.6vw, 6.6rem);
+}
+.brand__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1em;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--cream);
+  max-width: 9ch;
+}
+.brand__doodle {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* rays over the first letter's corner; a coil after "part of" (the short
+   first line leaves room beside it) */
+.brand__doodle--rays {
+  left: -0.3em;
+  top: -0.26em;
+  width: 0.32em;
+  rotate: -24deg;
+}
+.brand__doodle--coil {
+  right: 0;
+  top: 0.12em;
+  width: 0.95em;
+}
+.brand__text {
+  max-width: 32ch;
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+  font-weight: 500;
+  color: rgb(255 248 233 / 0.82);
+}
+
+/* ----- the emblem: NAV's ring round Scoopa's disc ----- */
+.emblem {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  justify-self: center;
+  margin: 0;
+}
+.emblem__rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.emblem__ring {
+  fill: none;
+  stroke: var(--cream);
+  stroke-width: 2.5;
+}
+.emblem__inner-ring {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1.5;
+  transform-origin: 200px 200px;
+}
+/* NAV's name round the ring, turning slowly */
+.emblem__name {
+  transform-origin: 200px 200px;
+  animation: emblem-turn 40s linear infinite;
+}
+.emblem__name text {
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--yellow);
+}
+@keyframes emblem-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Scoopa: a yellow disc in the middle, with the Menu button's chunky look */
+.emblem__disc {
+  position: absolute;
+  inset: 27%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  border: 2.5px solid var(--navy);
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 5px 7px 0 var(--navy);
+}
+.emblem__disc img {
+  width: 78%;
+  height: auto;
+}
+.emblem__role {
+  max-width: 14ch;
+  font-family: var(--font-tech);
+  font-variation-settings: var(--tech-axes);
+  font-size: clamp(0.68rem, 0.6rem + 0.25vw, 0.82rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+/* NAV's mark, once supplied: a cream badge on the ring's upper left */
+.emblem__badge {
+  position: absolute;
+  left: 9%;
+  top: 9%;
+  display: grid;
+  place-items: center;
+  width: 18%;
+  aspect-ratio: 1;
+  border: 2.5px solid var(--navy);
+  border-radius: 50%;
+  background: var(--cream);
+}
+.emblem__badge img {
+  width: 70%;
+  height: auto;
+}
+
+/* the doodles (rays, a little arrow), drawn in the ring's coordinates */
+.emblem__doodles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* the note: a cream sticker slapped over the ring's lower left */
+.emblem__note {
+  position: absolute;
+  left: 2%;
+  top: 74%;
+  padding: 0.35em 0.8em 0.3em;
+  border-radius: var(--radius-pill);
+  background: var(--cream);
+  color: var(--blue);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.8rem + 0.7vw, 1.5rem);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -8deg;
+  box-shadow: 3px 4px 0 var(--navy);
+}
+
+@media (max-width: 899px) {
+  .brand__inner {
+    grid-template-columns: 1fr;
+  }
+  .emblem {
+    width: min(92%, 26rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emblem__name {
+    animation: none;
+  }
+}

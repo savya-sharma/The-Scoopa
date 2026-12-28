@@ -1,0 +1,132 @@
+/* ============================================================================
+   FOOTER (Footer.js, FooterBounce.js)
+   ========================================================================== */
+
+.footer {
+  /* the orange backdrop (public/images/backgrounds/footer.webp): navy reads
+     best on it, so the footer's muted, pink and orange accents move to navy
+     and cream here */
+  --line: rgb(16 45 112 / 0.22);
+  --ink-muted: rgb(16 45 112 / 0.88);
+  position: relative;
+  background: #ff5a17 url("/images/backgrounds/footer.webp") center / cover no-repeat;
+  color: var(--navy);
+  border-top: 2px solid var(--line);
+  padding-top: clamp(4rem, 10vh, 7rem);
+  overflow: clip;
+}
+.footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr);
+  gap: var(--space-7) clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+.footer__tagline {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.8rem);
+  color: var(--navy-deep);
+  line-height: 1.2;
+}
+.footer__parent {
+  margin-top: var(--space-3);
+  color: var(--ink-muted);
+}
+.footer__nav ul {
+  display: grid;
+  gap: var(--space-3);
+}
+.footer__nav .footer__link {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1rem + 0.9vw, 1.9rem);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.footer__link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  padding-bottom: 0.1em;
+  transition: background-size 0.4s var(--ease-out), color 0.3s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .footer__link:hover {
+    background-size: 100% 2px;
+    color: var(--cream);
+  }
+}
+.footer__meta {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: end;
+  text-align: right;
+}
+.footer__social,
+.footer__contact {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+.footer__soon {
+  color: var(--ink-muted);
+}
+.footer__soon small {
+  margin-left: 0.3em;
+  padding: 0.1em 0.5em;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+}
+.footer__copy {
+  font-size: var(--fs-small);
+  color: var(--ink-muted);
+  min-height: 1.5em;
+}
+
+/* the logo band, where the ingredients bounce */
+.footer__band {
+  position: relative;
+  margin-top: clamp(3rem, 8vh, 5rem);
+  padding-inline: var(--gutter);
+  height: clamp(150px, 26vw, 400px);
+}
+.footer__logo {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  width: min(92vw, 1320px);
+  height: auto;
+  translate: -50% 0;
+}
+.bounce {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bounce__item {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--s) * clamp(52px, 6vw, 96px));
+  will-change: transform;
+  transform: translate3d(0, 200px, 0);
+}
+.bounce__item > * {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 899px) {
+  .footer__inner {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 520px) {
+  .footer__inner {
+    grid-template-columns: 1fr;
+  }
+  .footer__meta {
+    justify-items: start;
+    text-align: left;
+  }
+}

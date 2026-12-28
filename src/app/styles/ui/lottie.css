@@ -1,0 +1,13 @@
+/* ============================================================================
+   LOTTIE (components/ui/LottiePlayer.js): an animation fills its box and
+   keeps its own proportions inside it
+   ========================================================================== */
+.lottie {
+  width: 100%;
+  height: 100%;
+  line-height: 0;
+}
+.lottie > svg {
+  display: block;
+  overflow: visible;
+}

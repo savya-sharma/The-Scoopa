@@ -3,12 +3,12 @@
 // rectangle with a perspective (homography) transform and bicubic sampling.
 //
 //   node scripts/extract-wrapper.mjs <reference.png>
-//   → public/packaging/scoopa-wrapper.webp   (front and back panel art)
+//   → public/images/packaging/scoopa-wrapper.webp   (front and back panel art)
 //
 // ⚠️ TEMPORARY ARTWORK: this is reconstructed from a small render of the
 // approved packaging direction (≈212×400px of usable face), so it is soft
 // when enlarged. Replace it with the production wrapper file when supplied:
-// same file name, or set `pack.art` per product in data/products.js.
+// same file name, or set `pack.art` per product in src/data/products.js.
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 
@@ -24,7 +24,7 @@ const TR = [377.6, 51.8];
 const BR = [376.6, 426.0];
 const BL = [167.0, 440.0];
 
-// output: the box's front proportions (W:H = 0.62, components/product/PackBox.js)
+// output: the box's front proportions (W:H = 0.62, src/components/product/PackBox.js)
 const OUT_W = 620;
 const OUT_H = 1000;
 
@@ -66,9 +66,9 @@ for (let y = 0; y < OUT_H; y++)
     for (let k = 0; k < 3; k++) out[(y * OUT_W + x) * 3 + k] = Math.max(0, Math.min(255, Math.round(sample(sx - 0.5, sy - 0.5, k))));
   }
 
-mkdirSync("public/packaging", { recursive: true });
+mkdirSync("public/images/packaging", { recursive: true });
 await sharp(out, { raw: { width: OUT_W, height: OUT_H, channels: 3 } })
   .sharpen({ sigma: 0.8 })
   .webp({ quality: 90 })
-  .toFile("public/packaging/scoopa-wrapper.webp");
-console.log(`wrote public/packaging/scoopa-wrapper.webp (${OUT_W}×${OUT_H})`);
+  .toFile("public/images/packaging/scoopa-wrapper.webp");
+console.log(`wrote public/images/packaging/scoopa-wrapper.webp (${OUT_W}×${OUT_H})`);

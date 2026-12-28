@@ -1,0 +1,30 @@
+/* ============================================================================
+   STICKER TRAIL (components/core/StickerTrail.js): ingredient stickers laid
+   edge to edge along the cursor's path, each dropping away a moment later.
+   A fixed layer over the page content, under the navigation, menu, curtain
+   and loader; it never takes a pointer event.
+   ========================================================================== */
+.sticker-trail {
+  --sticker: clamp(2.75rem, 2.3rem + 0.9vw, 3.4rem);
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) - 10);
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.sticker-trail__item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--sticker);
+  height: var(--sticker);
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.sticker-trail__art,
+.sticker-trail__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
