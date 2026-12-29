@@ -184,7 +184,7 @@
   color: var(--cream);
   transition: color 0.25s, translate 0.35s var(--ease-pop);
 }
-/* the page names are buttons for now (not linked yet): no button chrome */
+/* no button chrome, should a page name ever be a button */
 button.menu__link {
   padding: 0;
   border: 0;

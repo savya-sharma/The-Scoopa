@@ -1,13 +1,10 @@
-// /enquiry — the enquiry form on its own page.
-import Enquiry from "@/components/sections/Enquiry";
+// /enquiry — the enquiry form.
+// For now just the page's name, in the middle of the screen.
+import PageName from "@/components/layout/PageName";
 import { enquiry } from "@/data/content";
 
 export const metadata = { title: "Enquiry", description: enquiry.text };
 
 export default function EnquiryPage() {
-  return (
-    <div className="page-top">
-      <Enquiry id="enquiry" headingLevel="h1" />
-    </div>
-  );
+  return <PageName name="Enquiry" />;
 }

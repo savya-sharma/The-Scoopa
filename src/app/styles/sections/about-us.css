@@ -1,11 +1,11 @@
 /* ============================================================================
    ABOUT US (AboutUs.js): the brand story on a light ground: blue Bagel type,
    orange hand-drawn strokes, faint rings. The chapters alternate sides; ONE
-   orange line (path built in JS from the layout, drawn by the scroll) runs
-   from under the head past every chapter's ring to the outro. The head:
+   bold orange ribbon (path built in JS from the layout, drawn by the scroll)
+   sweeps from the left edge past every chapter and underlines the outro. The head:
    a three-line headline with the "power of scoop" sticker and the intro,
    and two loose stickers round it (a row under it, narrower).
-   Phones: one column set left, the line down the left edge.
+   Phones: one column set left, the ribbon (its own path) down the left edge.
    ========================================================================== */
 .about-us {
   --ring: clamp(10rem, 5rem + 9vw, 15rem);
@@ -204,21 +204,22 @@
   overflow: visible;
   pointer-events: none;
 }
-/* the ribbon: one bold royal-blue brush stroke (its width is set in JS from
-   the layout: up to ~68px wide screens, 16px phones; the brush edge is the
-   SVG filter in AboutUs.js) */
+/* the ribbon: one bold orange line, round-ended (its width is set in JS:
+   120px at the desktop width, narrower in proportion on tablets, 22px on
+   phones) */
 .about-us__path-line {
   fill: none;
-  stroke: var(--blue);
+  stroke: #ff7138; /* Scoopa orange (--orange) */
   stroke-width: 40px;
   stroke-linecap: round;
   stroke-linejoin: round;
   visibility: hidden; /* shown once the scroll starts drawing it */
 }
 
-/* room between the parts for the ribbon's sweeps and loops */
+/* room between the parts for the ribbon's sweeps (above the first
+   chapter: the ribbon's way in, its whole width plus a margin either side) */
 .about-us__story {
-  margin-top: clamp(7rem, 13vw, 12rem);
+  margin-top: clamp(7rem, 19vw, 17rem);
 }
 .about-us__step + .about-us__step {
   margin-top: clamp(7rem, 12vw, 12rem);
@@ -296,6 +297,7 @@
 
 .about-us__outro {
   margin-top: clamp(7rem, 12vw, 11rem);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem); /* room for the ribbon's underline beneath it */
   text-align: center;
   font-family: var(--font-display);
   font-weight: 400;
@@ -330,7 +332,7 @@
     margin-top: 6rem;
   }
   .about-us__step + .about-us__step {
-    margin-top: 9rem; /* room for the ribbon's loop */
+    margin-top: 10rem; /* room for the ribbon's sweep across the gap */
   }
   .about-us__outro {
     margin-top: 6.5rem;

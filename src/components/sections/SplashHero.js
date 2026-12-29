@@ -7,7 +7,8 @@
 //             bottom (fitted to the width in JS; on phones one word a line)
 //   box       the Scoopa box in the middle, standing over the headline
 //   left      a short intro
-//   right     three round flavour thumbnails and a short line of copy. A
+//   right     three round flavour thumbnails (a flat illustrated scoop in
+//             each flavour's own colours, no photos) and a short line of copy. A
 //             click swaps the box: the old one scales down to nothing as it
 //             spins away, while the new one grows in from nothing, spinning
 //             round to rest, the two overlapping (no fades)
@@ -16,9 +17,13 @@
 //             headline
 //   swirls    faint contour lines in the background
 //
-//   Entrance  (once the loader lifts) the letters rise out of their masks,
-//             the box drops in turning, the copy and thumbnails follow, the
-//             doodles draw themselves.
+//   Entrance  on the first load only (once per visit), timed to the
+//             loader's lift (its layers clear the screen bottom first): the
+//             letters rise out of their masks as the headline is uncovered,
+//             then the box drops in turning, the copy and thumbnails follow
+//             and the doodles draw themselves, each as its area clears.
+//             Arriving here later (a page change, back/forward) the screen is
+//             simply there, at rest, the doodles already drawn.
 //   Always    the box floats and slowly turns; the doodles "boil" like
 //             hand-drawn animation.
 //   Pointer   the layers shift by their depth; a doodle leans towards the
@@ -36,7 +41,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { useGsap } from "@/hooks/useGsap";
 import { isTouch, prefersReducedMotion } from "@/lib/motion";
-import { onAppReady } from "@/lib/appState";
+import { isAppReady, onAppReady } from "@/lib/appState";
 import { createSoftLetters } from "@/lib/softLetters";
 import { createDoodles } from "@/lib/heroDoodles";
 import ModelFallback from "@/components/product/ModelFallback";
@@ -47,8 +52,17 @@ const DRIFT = { x: 40, y: 22 }; // px at the screen's edge, × each layer's dept
 const DAMP = 0.07; // share of the remaining distance per 60 fps frame
 const REST = 62; // degrees: the box's resting turn (front and left side show)
 const PHONE = "(max-aspect-ratio: 85/100)"; // keep in step with opening.css
-// the entrance: seconds after the loader starts lifting; the letters' rise
-const ENTER = { afterLoader: 1.5, rise: 1.2, stagger: 0.035, ease: "power4.out" };
+// the entrance: seconds after the loader starts lifting (measured: its layers
+// uncover the headline at ~1.0–1.15 s, the box at ~1.25 s, the intro copy at
+// ~1.35 s, at every screen size), then each piece's start within it; the
+// letters' rise
+const ENTER = {
+  afterLoader: 0.95,
+  at: { box: 0.3, copy: 0.45, thumbs: 0.6, doodles: 0.8 },
+  rise: 1.2,
+  stagger: 0.035,
+  ease: "power4.out",
+};
 // the headline: share of the width it fills, its height (share of the screen,
 // at most maxStretch × normal), the gap under it (share of the screen)
 const TITLE = { width: 0.965, height: 0.36, maxStretch: 3, gap: 0.012 };
@@ -57,6 +71,27 @@ const SWAP = {
   out: { duration: 0.7, spin: 300, ease: "power2.in" }, // scale down to 0, spinning
   in: { at: 0.3, duration: 1.1, spin: 360, ease: "back.out(1.5)" }, // grow from 0, spinning to rest
 };
+
+// a flat, illustrated scoop of ice cream in a flavour's colours: a round
+// dome with a drippy edge, a glossy highlight and a few darker flecks
+function ScoopIcon({ color, light, ink }) {
+  return (
+    <svg className="splash-hero__scoop" viewBox="0 0 64 64" aria-hidden="true">
+      <path
+        d="M10 36c0-13 10-23 22-23s22 10 22 23c0 3-2 4-4 4-2 0-2 3-2 6 0 3-3 4-5 2-1-1-1-4-3-4-2 0-2 6-5 6s-3-5-5-5-2 3-4 3-3-2-3-4-2-4-4-4-4 0-5-1c-2-1-4-1-4-3z"
+        fill={color}
+      />
+      <path d="M17 26c2-6 8-10 14-10" fill="none" stroke={light} strokeWidth="4" strokeLinecap="round" />
+      <circle cx="19" cy="33" r="2.6" fill={light} />
+      <g fill={ink} opacity="0.55">
+        <circle cx="36" cy="24" r="1.6" />
+        <circle cx="44" cy="31" r="1.4" />
+        <circle cx="29" cy="32" r="1.3" />
+        <circle cx="39" cy="36" r="1.5" />
+      </g>
+    </svg>
+  );
+}
 
 export default function SplashHero() {
   const root = useRef(null);
@@ -186,6 +221,9 @@ export default function SplashHero() {
       const setTurn = () => turn.current?.(spin.a + spin.off);
       setTurn();
       if (prefersReducedMotion()) return;
+      // the entrance plays once, with the first load's loader; mounted later
+      // (a page change back here) the screen is already at rest
+      const entrance = !isAppReady();
 
       const letters = q(".splash-hero__ch");
       const box = one(".splash-hero__box-rise");
@@ -194,14 +232,16 @@ export default function SplashHero() {
       const thumbs = q(".splash-hero__thumb");
 
       // ---- the entrance ----
-      // the letters wait below their word masks, out of sight
-      gsap.set(letters, { yPercent: 400 });
       const rise = (_, c) => parseFloat(c.parentElement.style.getPropertyValue("--rise")) || c.offsetHeight * 1.1;
-      gsap.set(box, { yPercent: -70, autoAlpha: 0 });
-      gsap.set(copyBits, { y: 24, autoAlpha: 0 });
-      gsap.set(thumbs, { scale: 0, autoAlpha: 0 });
-      spin.a = REST - 140;
-      setTurn();
+      if (entrance) {
+        // the letters wait below their word masks, out of sight
+        gsap.set(letters, { yPercent: 400 });
+        gsap.set(box, { yPercent: -70, autoAlpha: 0 });
+        gsap.set(copyBits, { y: 24, autoAlpha: 0 });
+        gsap.set(thumbs, { scale: 0, autoAlpha: 0 });
+        spin.a = REST - 140;
+        setTurn();
+      }
 
       const loops = [];
       let soft = null;
@@ -217,17 +257,26 @@ export default function SplashHero() {
         loops.push(gsap.to(spin, { a: REST - 12, duration: 4.6, ease: "sine.inOut", repeat: -1, yoyo: true, onUpdate: setTurn }));
       };
       const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" }, onComplete: live });
+      if (!entrance) tl.kill();
       // the letters rise out of their masks, one by one, left to right
       // (measured as they start, so a late font swap is allowed for)
       tl.fromTo(letters, { yPercent: 0, y: rise }, { y: 0, duration: ENTER.rise, ease: ENTER.ease, stagger: ENTER.stagger, immediateRender: false }, 0)
-        .to(box, { yPercent: 0, autoAlpha: 1, duration: 1.5, ease: "cream" }, 0.35)
-        .to(spin, { a: REST, duration: 1.9, ease: "power3.out", onUpdate: setTurn }, 0.35)
-        .to(copyBits, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out", stagger: 0.07 }, 0.7)
-        .to(thumbs, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "back.out(2)", stagger: 0.08 }, 0.85)
-        .add(() => doodles?.draw(), 1.05);
+        .to(box, { yPercent: 0, autoAlpha: 1, duration: 1.5, ease: "cream" }, ENTER.at.box)
+        .to(spin, { a: REST, duration: 1.9, ease: "power3.out", onUpdate: setTurn }, ENTER.at.box)
+        .to(copyBits, { y: 0, autoAlpha: 1, duration: 1, ease: "power3.out", stagger: 0.07 }, ENTER.at.copy)
+        .to(thumbs, { scale: 1, autoAlpha: 1, duration: 0.8, ease: "back.out(2)", stagger: 0.08 }, ENTER.at.thumbs)
+        .add(() => doodles?.draw(), ENTER.at.doodles);
       let wait = null;
-      // after the loader: its layers lift upward, so the top (the headline) clears last
-      const unReady = onAppReady(() => (wait = gsap.delayedCall(ENTER.afterLoader, () => tl.play())));
+      let unReady = () => {};
+      if (entrance) {
+        // after the loader starts lifting: its layers clear the bottom of the
+        // screen (the headline) first, the top last
+        unReady = onAppReady(() => (wait = gsap.delayedCall(ENTER.afterLoader, () => tl.play())));
+      } else {
+        // already seen: everything in place, alive at once
+        doodles?.show();
+        live();
+      }
 
       // ---- scroll: the box lifts away, the headline stays behind ----
       gsap
@@ -342,8 +391,7 @@ export default function SplashHero() {
                   aria-label={copy.flavourPick.replace("{name}", f.name)}
                   onClick={() => pick(f.slug)}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.photo.src} alt="" width="96" height="96" draggable="false" decoding="async" />
+                  <ScoopIcon color={f.card.bg} light={f.card.glow} ink={f.card.ink} />
                 </button>
               </li>
             ))}

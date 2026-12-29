@@ -3,14 +3,13 @@
    ========================================================================== */
 
 .footer {
-  /* the orange backdrop (public/images/backgrounds/footer.webp): navy reads
-     best on it, so the footer's muted, pink and orange accents move to navy
-     and cream here */
-  --line: rgb(16 45 112 / 0.22);
-  --ink-muted: rgb(16 45 112 / 0.88);
+  /* the royal-blue backdrop with faint loops
+     (public/images/backgrounds/footer-blue.webp): cream type, yellow accents */
+  --line: rgb(255 255 255 / 0.22);
+  --ink-muted: rgb(255 248 233 / 0.8);
   position: relative;
-  background: #ff5a17 url("/images/backgrounds/footer.webp") center / cover no-repeat;
-  color: var(--navy);
+  background: #1f4fd8 url("/images/backgrounds/footer-blue.webp") center / cover no-repeat;
+  color: var(--cream);
   border-top: 2px solid var(--line);
   padding-top: clamp(4rem, 10vh, 7rem);
   overflow: clip;
@@ -23,7 +22,7 @@
 }
 .footer__tagline {
   font-size: clamp(2rem, 1.3rem + 2.6vw, 3.8rem);
-  color: var(--navy-deep);
+  color: var(--yellow);
   line-height: 1.2;
 }
 .footer__parent {
@@ -48,7 +47,7 @@
 @media (hover: hover) and (pointer: fine) {
   .footer__link:hover {
     background-size: 100% 2px;
-    color: var(--cream);
+    color: var(--yellow);
   }
 }
 .footer__meta {

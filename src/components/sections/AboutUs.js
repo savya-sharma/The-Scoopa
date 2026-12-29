@@ -14,29 +14,44 @@
 //             first box, the party, today's smiles), a year tag, a title
 //             and a few lines. Each scene plays its entrance as its chapter
 //             is revealed, then loops; paused while off screen.
-//   ribbon    ONE bold royal-blue brush stroke through the whole story, like
-//             a thick line painted with a loaded brush (ragged, dry-brush
-//             edges from an SVG filter, #about-brush): it sweeps in from the left edge
-//             under the intro, sweeps out beside each chapter (level with its
-//             heading), throws one wide loop in every gap, and ends
-//             just above the outro, pointing down at it.
+//   ribbon    ONE bold orange ribbon (#FF7138, 120px wide on desktop)
+//             travelling through the whole story like a hand-drawn line:
+//             it enters from the left edge in the gap above the first
+//             chapter, swings in broad, asymmetric S-sweeps out into the
+//             empty half beside each chapter (a different reach, height and
+//             lean each time, so it never reads as a mechanical wave),
+//             crosses the middle in every gap, then hooks round the outro's
+//             end and runs on beneath it as its underline, leaving through
+//             the left edge (entry and exit bookend the story). No loops.
 //
-// The ribbon is built from the real layout as a few precise pieces, not a
-// dense spline: "stations" (a point, a direction and a curvature) joined by
-// single cubic Béziers whose handle lengths are solved for fairness (the
-// curvature at each end matches the next piece: G1 + G2), and every loop is
-// a true SVG arc (constant radius, so genuinely circular), entered and left
-// with matching curvature. Wide screens: a broad wave whose turning points
-// sit beside each chapter, a loop where it crosses the middle. Phones: their
-// own path (below). It's built once per layout (mount, fonts, resize), never
-// changed while drawing; drawn with stroke-dasharray / dashoffset (length
-// from getTotalLength), scrubbed linearly by ScrollTrigger: the tip follows
-// a reading line ~70% down the screen, mapped piece by piece (exact piece
-// lengths) so loops draw over their own stretch of scroll. The chapters are
-// revealed by that same progress, the outro as the ribbon arrives.
+// The ribbon is built from the real layout (measured chapter, heading, text
+// and outro boxes) as a few precise pieces: "stations" (a point, a direction
+// and a curvature) joined by single cubic Béziers whose handle lengths are
+// solved for fairness (the curvature at each end matches the next piece: G1
+// + G2), so every bend is broad and its curvature changes smoothly. Every
+// station keeps the ribbon's whole width (plus a margin) clear of the words
+// and illustrations. It's rebuilt on every layout change (mount, fonts,
+// resize: its length re-measured), never changed while drawing; drawn with
+// stroke-dasharray / dashoffset (length from getTotalLength).
 //
-//   Phones    one column set left; the ribbon (thinner) runs straight down
-//             the left edge beside each chapter and loops in each gap.
+// Its drawing is its own progression, independent of the page's: one
+// scrubbed tween (ease "none", scrub 0.5) with its own scroll range,
+// measured from the layout on every refresh. Keyframes tie the tip's length
+// to scroll positions (DRAW): it starts as its way in comes up the screen,
+// reaches each chapter's station (the far point of its sweep) as that
+// chapter sits a little above the middle, and completes as the outro comes
+// up. The path between two stations is longer than the scroll between them,
+// so the ribbon runs ahead of the page (fastest through the gaps), and it is
+// finished while the rest of the story still scrolls on; no pin, no scroll
+// hijacking, and scrolling back undraws it. Each chapter is revealed as the
+// tip comes near it, the outro as the ribbon completes.
+//
+//   Tablets   the same composition, the stroke narrowed in proportion to the
+//             width (never the desktop path stretched).
+//   Phones    a separate, simpler path for the one stacked column: in from
+//             the middle under the head onto a rail down the left edge
+//             beside each chapter, a broad out-and-back sweep across each
+//             gap, and a last sweep in towards the outro. 22px wide.
 //   Reduced motion: everything in place, the ribbon drawn.
 // Copy: data/content.js → aboutUs (placeholder story) · styles: about-us.css
 // ============================================================================
@@ -52,7 +67,15 @@ import LottiePlayer from "@/components/ui/LottiePlayer";
 const HEAD_STICKERS = ["sun", "embrace"];
 
 const PHONE = "(max-width: 699px)";
-const READ = 0.7; // the reading line the ribbon's tip follows (share of the screen)
+// the ribbon's drawing keyframes: where on the screen (share of its height,
+// from the top) each point is when the tip reaches it. start: the ribbon's
+// way in; station: each chapter's station (the far point of its sweep, or
+// the rail beside its ring on phones); end: the outro's top (the drawing
+// completes there, the page scrolls on)
+const DRAW = {
+  wide: { start: 0.85, station: 0.56, end: 0.74 },
+  phone: { start: 0.88, station: 0.6, end: 0.82 },
+};
 const side = (i) => (i % 2 ? "right" : "left");
 const f = (n) => n.toFixed(1);
 
@@ -65,15 +88,13 @@ const f = (n) => n.toFixed(1);
 //     directions (G1) and their lengths are solved so the curvature at each
 //     end matches the station's (G2), while the curvature in between changes
 //     as gradually as possible (a "fair" curve: no flats, no sudden bends)
-//   • the loops: true circles, as SVG arc commands (310° round, so the ribbon
-//     crosses its own lead-in like a hand-written ℓ). The cubics either side
-//     arrive and leave along the circle's tangent with its curvature 1/R
-//   • stations beside the chapters are where an S-curve turns over (k = 0)
+//   • beside each chapter the ribbon reaches the far point of a sweep: it
+//     heads (about) straight down there, turning back towards the middle
+//     on a broad radius; the S between two sweeps turns over in the gap
 // ---------------------------------------------------------------------------
 const deg = (a) => (a * Math.PI) / 180;
 const dir = (a) => ({ x: Math.cos(a), y: Math.sin(a) });
 const add = (a, b, k = 1) => ({ x: a.x + b.x * k, y: a.y + b.y * k });
-const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
 const cross = (a, b) => a.x * b.y - a.y * b.x;
 const P = (p) => `${f(p.x)} ${f(p.y)}`;
 
@@ -139,141 +160,145 @@ function fairCubic(A, B) {
   return ` C${P(p1)} ${P(p2)} ${P(B.p)}`;
 }
 
-// a loop centred on the point m of the ribbon's line (so the line runs
-// through the loop's crossing), radius R, the mean direction of travel a (rad),
-// turning `turn` (+1 clockwise on screen). It goes 360° − 2γ round, so it
-// leaves at γ either side of the mean and crosses its own lead-in.
-// Returns its entry and exit stations and the arc command between them.
-function loopAt(m, R, a, turn) {
-  const l0 = loopArc({ x: 0, y: 0 }, R, a, turn);
-  const mid = { x: (l0.enter.p.x + l0.leave.p.x) / 2, y: (l0.enter.p.y + l0.leave.p.y) / 2 };
-  const c = sub(m, mid);
-  return { ...loopArc(c, R, a, turn), c };
-}
-// gamma: the lead-in and lead-out are tangents to the circle, which cross
-// R·(1/cos γ − 1) outside it: at 58° that's ~0.9R, clear of the ribbon's
-// own width, so the crossing reads (at small angles it hides in the stroke)
-function loopArc(c, R, a, turn, gamma = deg(58)) {
-  const tin = a + turn * gamma; // direction in
-  const tout = a - turn * gamma; // direction out
-  const pin = add(c, dir(tin - turn * deg(90)), R);
-  const pout = add(c, dir(tout - turn * deg(90)), R);
-  return {
-    enter: { p: pin, t: dir(tin), k: turn / R },
-    leave: { p: pout, t: dir(tout), k: turn / R },
-    arc: ` A${f(R)} ${f(R)} 0 1 ${turn > 0 ? 1 : 0} ${P(pout)}`,
-  };
+// a box relative to the story body (offsets, not bounding boxes: those carry
+// the reveals' transforms)
+function boxIn(body, el) {
+  let x = 0, y = 0, n = el;
+  while (n && n !== body) {
+    x += n.offsetLeft;
+    y += n.offsetTop;
+    n = n.offsetParent;
+  }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight };
 }
 
+// the outro's words (the paragraph spans the width; its text is centred)
+function textBox(body, el) {
+  const b = boxIn(body, el);
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const r = range.getBoundingClientRect();
+  const e = el.getBoundingClientRect();
+  return { x: b.x + (r.left - e.left), y: b.y, w: r.width, h: b.h };
+}
+
+// the desktop composition's character, chapter by chapter: how far out into
+// the free half each sweep reaches (share of the free width), how far down
+// the chapter it turns (share of its height), its lean (deg) and how broad
+// its turn is (radius, share of the width). Varied, so no two sweeps match.
+const SWEEPS = [
+  { reach: 0.74, at: 0.36, lean: 12, broad: 0.2 },
+  { reach: 0.42, at: 0.64, lean: -10, broad: 0.3 },
+  { reach: 0.68, at: 0.42, lean: 14, broad: 0.22 },
+  { reach: 0.5, at: 0.6, lean: -12, broad: 0.28 },
+  { reach: 0.62, at: 0.46, lean: 8, broad: 0.24 },
+];
+const DESKTOP_W = 1312; // the body's width at 1440px: the ribbon is 120px there
+const DESKTOP_STROKE = 120;
+
 // the ribbon's path from the layout (px, relative to the story body):
-// returns its pieces (each with the scroll "y" where it should be reached)
+// its start, its pieces (each with the reading-line y where it should be
+// reached) and its width
 function ribbon(body) {
   const W = body.clientWidth;
   const phone = window.matchMedia(PHONE).matches;
-  // offsets (not bounding boxes: those carry the reveal's transforms)
-  const at = (el) => {
-    let x = 0, y = 0, n = el;
-    while (n && n !== body) {
-      x += n.offsetLeft;
-      y += n.offsetTop;
-      n = n.offsetParent;
-    }
-    return { x, y, w: el.offsetWidth, h: el.offsetHeight };
-  };
+  const at = (el) => boxIn(body, el);
   // the head, its loose stickers (they hang below it) and the sticker row
   const hb = [...body.querySelectorAll(".about-us__head, .about-us__head > .about-sticker, .about-us__strip")]
     .filter((e) => e.offsetParent)
     .map(at);
-  const ob = at(body.querySelector(".about-us__outro"));
+  const ob = textBox(body, body.querySelector(".about-us__outro"));
   const chapters = [...body.querySelectorAll(".about-chapter")];
   const rings = chapters.map((c) => at(c.querySelector(".about-chapter__ring")));
   const boxes = chapters.map(at);
-  const edge = (window.innerWidth - W) / 2 + 40; // from the body to off screen
+  const edge = (window.innerWidth - W) / 2; // from the body to the screen's edge
   const top = Math.max(...hb.map((b) => b.y + b.h)); // the head's foot
-  const first = rings[0].y; // the first ring's top
   const DOWN = { x: 0, y: 1 };
-  const RIGHT = { x: 1, y: 0 };
-  // pieces: [svg, scroll-y at its end]
   const pieces = [];
+  const marks = []; // per chapter: the piece that ends at its station, and the station's y
   let here; // the station the path has reached
   const to = (B, y) => {
     pieces.push([fairCubic(here, B), y ?? B.p.y]);
     here = B;
   };
-  const loopTo = (lp, R) => {
-    to(lp.enter, lp.c.y - R * 1.2);
-    pieces.push([lp.arc, lp.c.y + R * 1.2]);
-    here = lp.leave;
-  };
 
   if (phone) {
-    // straight down the left edge beside each chapter; a loop on the right
-    // of the edge in each gap; in towards the middle above the outro
-    const stroke = 16;
-    const rail = stroke / 2 + 6;
-    const R = 26; // inner radius 18px: over twice the ribbon's half-width
-    here = { p: { x: -edge, y: top + (first - top) * 0.35 }, t: RIGHT, k: 0 };
+    // a rail down the left edge (in the column's left padding), a broad
+    // sweep out across each gap and back
+    const stroke = 22;
+    const rail = 20;
+    // each gap's sweep: how far out it reaches (share of the width) and
+    // where along the gap it turns (share of its height): varied, asymmetric
+    const SW = [
+      { amp: 0.44, at: 0.42 },
+      { amp: 0.32, at: 0.58 },
+      { amp: 0.48, at: 0.46 },
+      { amp: 0.36, at: 0.55 },
+    ];
+    here = { p: { x: W * 0.58, y: top + (rings[0].y - top) * 0.22 }, t: dir(deg(172)), k: 0 };
     const start = here.p;
     rings.forEach((r, i) => {
       const b = boxes[i];
-      to({ p: { x: rail, y: r.y + r.h * 0.3 }, t: DOWN, k: 0 });
-      // a straight run beside the words (k = 0 at both ends: still G2),
-      // stopping short so the way into the loop is long and gradual
-      // (the last one runs on past its words: the sweep in to the outro
-      // must pass below them, not across them)
-      const isLast = i === rings.length - 1;
-      const foot = { x: rail, y: isLast ? b.y + b.h + 4 : b.y + b.h * 0.72 };
+      // onto the rail beside the ring, then straight down beside the words
+      to({ p: { x: rail, y: r.y + r.h * 0.45 }, t: DOWN, k: 0 });
+      marks.push({ piece: pieces.length - 1, y: here.p.y });
+      const foot = { x: rail, y: b.y + b.h - 6 };
       pieces.push([` L${P(foot)}`, foot.y]);
       here = { p: foot, t: DOWN, k: 0 };
       if (i < rings.length - 1) {
-        // the loop on the line, half way to the next chapter, hanging right
-        const next = rings[i + 1].y + rings[i + 1].h * 0.3;
-        const gapMid = (b.y + b.h + rings[i + 1].y) / 2;
-        const m = { x: rail, y: Math.min(gapMid + R * 0.4, (foot.y + next) / 2 + R) };
-        loopTo(loopAt(m, R, deg(90), -1), R);
+        // out across the gap in one broad, leaning sweep, and back
+        const next = rings[i + 1];
+        const sw = SW[i % SW.length];
+        const gap = next.y - (b.y + b.h);
+        const far = { x: W * sw.amp, y: b.y + b.h + gap * sw.at };
+        to({ p: far, t: dir(deg(90 + (sw.at - 0.5) * 60)), k: 1 / Math.max(90, gap * 0.8) });
+        to({ p: { x: rail, y: next.y + next.h * 0.3 }, t: DOWN, k: 0 });
       }
     });
-    const end = { x: W * 0.4, y: ob.y - stroke / 2 - 12 };
-    to({ p: end, t: dir(deg(40)), k: 0 });
-    return { start, pieces, stroke, W };
+    // a last sweep in towards the outro, ending just above it
+    to({ p: { x: W * 0.46, y: ob.y - stroke / 2 - 20 }, t: dir(deg(28)), k: 0 });
+    return { start, pieces, marks, outro: ob.y, stroke, W };
   }
 
-  // wide: the ribbon weaves down the middle column between the two sides
-  const stroke = Math.max(28, Math.min(68, W * 0.05)); // a broad, loaded brush
-  const half = W * 0.5 - boxes[0].w; // free space either side of the middle
-  // the loops: inner radius well over the ribbon's width, and clear of the words
-  const R = Math.max(stroke * 1.6, Math.min(88, half - stroke / 2 - 22));
-  const clear = stroke / 2 + 30;
-  const inner = (i) => {
-    const b = boxes[i];
-    return side(i) === "left" ? b.x + b.w + clear : b.x - clear;
-  };
-  // the wave's turning points: beside each chapter, level with its ring,
-  // heading straight down and turning back towards the middle (a broad
-  // curve, radius Rv); the first is where the ribbon's entry turns over
-  const Rv = Math.max(180, W * 0.24);
-  const V = rings.map((r, i) => ({
-    p: { x: inner(i), y: r.y + r.h * 0.5 },
-    t: DOWN,
-    k: i === 0 ? 0 : (side(i) === "left" ? -1 : 1) / Rv,
-  }));
-  here = { p: { x: -edge, y: top + (first - top) * 0.4 }, t: RIGHT, k: 0 };
+  // wide screens: 120px at the desktop width, narrower in proportion below it
+  const stroke = Math.round(Math.min(DESKTOP_STROKE, (DESKTOP_STROKE * W) / DESKTOP_W));
+  const clear = stroke / 2 + Math.max(22, stroke * 0.3); // the ribbon's half width + a margin
+  // in from the left edge across the gap above the first chapter, nearly level
+  const first = rings[0].y;
+  here = { p: { x: -edge - stroke, y: top + (first - top) * 0.5 }, t: dir(deg(3)), k: 0 };
   const start = here.p;
-  V.forEach((v, i) => {
-    to(v);
-    if (i < V.length - 1) {
-      // the loop half way across to the next turning point, on the line
-      // between them (where the wave turns over), hanging on its upper side
-      const n = V[i + 1].p;
-      const m = { x: (v.p.x + n.x) / 2, y: (v.p.y + n.y) / 2 };
-      const a = Math.atan2(n.y - v.p.y, n.x - v.p.x);
-      const s = side(i) === "left" ? 1 : -1;
-      loopTo(loopAt(m, R, a, -s), R);
-    }
+  boxes.forEach((b, i) => {
+    const sw = SWEEPS[i % SWEEPS.length];
+    const left = side(i) === "left"; // the chapter's side: the ribbon sweeps out on the other
+    // the free half beside the chapter, kept clear of it and of the screen's edge
+    const near = left ? b.x + b.w + clear : b.x - clear;
+    // (to the container's edge, a little past it: the composition stays the
+    // same on very wide screens)
+    const far = left ? W + Math.min(edge, stroke * 0.5) - stroke * 0.6 : -Math.min(edge, stroke * 0.5) + stroke * 0.6;
+    const x = near + (far - near) * sw.reach;
+    to({
+      p: { x, y: b.y + b.h * sw.at },
+      // about straight down, leaning a little; turning back towards the middle
+      t: dir(deg(90 + sw.lean)),
+      k: (left ? 1 : -1) / (W * sw.broad),
+    });
+    marks.push({ piece: pieces.length - 1, y: here.p.y });
   });
-  // a last sweep down in to the middle, ending just above the outro
-  to({ p: { x: W / 2, y: ob.y - stroke / 2 - 18 }, t: DOWN, k: 0 });
-  return { start, pieces, stroke, W };
+  // the end. Room beside the outro's words: round their right end (the last
+  // sweep is out on the right) and back beneath them as their underline,
+  // out through the left edge. No room (narrower screens): in towards the
+  // middle, the ribbon's tip coming to rest just above the outro.
+  const gapRight = W + edge - (ob.x + ob.w);
+  if (gapRight >= stroke + 2 * (clear - stroke / 2) + 8) {
+    const under = ob.y + ob.h + stroke / 2 + Math.max(30, stroke * 0.35);
+    const hook = Math.max(stroke * 1.4, (under - (ob.y + ob.h / 2)) * 1.1);
+    to({ p: { x: ob.x + ob.w + clear, y: ob.y + ob.h * 0.3 }, t: dir(deg(96)), k: 1 / hook });
+    to({ p: { x: ob.x + ob.w * 0.55, y: under }, t: dir(deg(182)), k: 0 }, under + 60);
+    to({ p: { x: -edge - stroke, y: under - stroke * 0.5 }, t: dir(deg(188)), k: 0 }, under + 260);
+  } else {
+    to({ p: { x: W * 0.5, y: ob.y - stroke / 2 - 26 }, t: dir(deg(112)), k: 0 });
+  }
+  return { start, pieces, marks, outro: ob.y, stroke, W };
 }
 
 export default function AboutUs({ id = "about" }) {
@@ -345,13 +370,21 @@ export default function AboutUs({ id = "about" }) {
 
       if (!still) {
         const outro = gsap.timeline({ paused: true }).from(q(".about-us__outro"), { autoAlpha: 0, y: 20, duration: 0.8, ease: "power3.out" });
-        beats.push({ el: q(".about-us__outro")[0], tl: outro, at: 0, done: false });
+        beats.push({ el: q(".about-us__outro")[0], tl: outro, at: 0, done: false, outro: true });
       }
 
-      // ---- the ribbon ----
+      // ---- the ribbon: its own drawing progression ----
+      // The path is static (rebuilt only when the layout changes); the scroll
+      // only moves its dash offset. The drawing has its own scroll range,
+      // measured from the layout, and its own pace: keyframes pin the tip's
+      // length to scroll positions (see DRAW), so it runs ahead of the page
+      // through the gaps and completes as the outro arrives, while the page
+      // scrolls on naturally (no pin). One scrubbed tween (ease "none")
+      // drives it; Lenis already feeds ScrollTrigger (SmoothScroll.js).
       let len = 1;
-      let map = []; // [y, length] pairs: where the tip should be for each reading-line y
       let shown = -1;
+      let geo = null; // the layout's ribbon: marks (station y + its length), outro y
+      let keys = []; // [scroll px, length px] pairs, increasing
       const draw = (px) => {
         px = Math.max(0, Math.min(len, px));
         if (Math.abs(px - shown) < 0.3) return;
@@ -359,22 +392,46 @@ export default function AboutUs({ id = "about" }) {
         ribbon_.style.strokeDashoffset = `${len - px}`;
         ribbon_.style.visibility = px > 0.5 ? "visible" : "hidden"; // no dot from the round cap
       };
-      const lengthFor = (y) => {
-        if (!map.length) return 0;
-        if (y <= map[0][0]) return 0;
-        for (let i = 1; i < map.length; i++) {
-          if (y <= map[i][0]) {
-            const [y0, l0] = map[i - 1];
-            const [y1, l1] = map[i];
-            return l0 + ((l1 - l0) * (y - y0)) / Math.max(1, y1 - y0);
+      // scroll position → length drawn (piecewise linear between the keyframes)
+      const lengthAt = (sc) => {
+        if (!keys.length || sc <= keys[0][0]) return 0;
+        for (let i = 1; i < keys.length; i++) {
+          if (sc <= keys[i][0]) {
+            const [s0, l0] = keys[i - 1];
+            const [s1, l1] = keys[i];
+            return l0 + ((l1 - l0) * (sc - s0)) / (s1 - s0);
           }
         }
         return len;
       };
-      const prog = { y: -1e4 }; // the reading line, in body px (scrubbed)
+      // the keyframes, from the layout and the screen (on every refresh):
+      // the ribbon starts as its way in comes up the screen, reaches each
+      // chapter's station as that chapter sits a little above the middle,
+      // and completes as the outro comes up
+      const measureKeys = () => {
+        if (!geo) return;
+        const phone = window.matchMedia(PHONE).matches;
+        const at = DRAW[phone ? "phone" : "wide"];
+        const vh = window.innerHeight;
+        const top = body.getBoundingClientRect().top + window.scrollY; // the body on the page
+        const sc = (y, share) => top + y - vh * share;
+        const raw = [[sc(geo.start, at.start), 0], ...geo.marks.map((m) => [sc(m.y, at.station), m.len]), [sc(geo.outro, at.end), len]];
+        // strictly increasing in both
+        keys = [];
+        for (const [s0, l0] of raw) {
+          const prev = keys[keys.length - 1];
+          keys.push(prev ? [Math.max(s0, prev[0] + 1), Math.max(l0, prev[1])] : [s0, l0]);
+        }
+      };
+
+      // a chapter is revealed as the tip reaches its top (its length there,
+      // found once per layout); the outro as the ribbon completes
+      const progress = { p: 0 }; // the drawing's scroll progress, 0..1 (scrubbed)
+      let range = [0, 1];
       const render = () => {
-        draw(still ? len : lengthFor(prog.y));
-        for (const b of beats) if (!b.done && prog.y >= b.at) (b.done = true), b.tl.play();
+        const px = still ? len : lengthAt(range[0] + progress.p * (range[1] - range[0]));
+        draw(px);
+        for (const b of beats) if (!b.done && px >= b.at) (b.done = true), b.tl.play();
       };
 
       // a scratch path, for each piece's length along the whole
@@ -382,52 +439,77 @@ export default function AboutUs({ id = "about" }) {
       svg.appendChild(probe);
       probe.style.display = "none";
       const build = () => {
-        const { start, pieces, stroke, W } = ribbon(body);
+        const { start, pieces, marks, outro, stroke, W } = ribbon(body);
         const H = body.clientHeight;
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-        // the scroll map: at each piece's end, the reading line's y → the
-        // length drawn so far (so the tip moves evenly along each piece)
         let d = `M${P(start)}`;
-        map = [[start.y, 0]];
-        let lastY = start.y;
-        for (const [seg, y] of pieces) {
+        const ends = []; // the length at each piece's end
+        for (const [seg] of pieces) {
           d += seg;
           probe.setAttribute("d", d);
-          lastY = Math.max(y, lastY + 1); // never backwards
-          map.push([lastY, probe.getTotalLength()]);
+          ends.push(probe.getTotalLength());
         }
         ribbon_.setAttribute("d", d);
         ribbon_.style.strokeWidth = `${stroke}px`;
         len = ribbon_.getTotalLength();
         ribbon_.style.strokeDasharray = `${len} ${len + 2}`;
-        map[map.length - 1][1] = len;
-        // the chapters land as the tip comes up to their ring; the outro as it arrives
-        beats.forEach((b) => (b.at = b.el.offsetTop - 40)); // both sit straight in the body
+        geo = { start: start.y, outro, marks: marks.map((m) => ({ y: m.y, len: ends[m.piece] })) };
+        // each chapter: the length where the tip first comes within a
+        // quarter screen of its top (so it pops in as the ribbon approaches)
+        const lead = window.innerHeight * 0.25;
+        const tops = beats.map((b) => (b.outro ? null : b.el.offsetTop - lead)); // they sit straight in the body
+        const found = tops.map(() => null);
+        for (let l = 0; l <= len && found.some((v, i) => v === null && tops[i] !== null); l += 12) {
+          const y = ribbon_.getPointAtLength(l).y;
+          tops.forEach((t, i) => t !== null && found[i] === null && y >= t && (found[i] = l));
+        }
+        beats.forEach((b, i) => (b.at = b.outro ? len * 0.985 : found[i] ?? len));
         shown = -1;
-        render();
       };
 
       build();
-      document.fonts?.ready.then(build);
-      const ro = new ResizeObserver(build);
-      ro.observe(body);
-
-      // scrubbed: the reading line travels down the body as the page scrolls
+      // the scrubbed tween: its own start and end, measured from the layout
       const tween = still
         ? null
-        : gsap.fromTo(
-            prog,
-            // body top at the screen's foot → its bottom past the top
-            { y: () => -window.innerHeight * (1 - READ) },
-            {
-              y: () => body.clientHeight + window.innerHeight * READ,
-              ease: "none",
-              onUpdate: render,
-              scrollTrigger: { trigger: body, start: "top bottom", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true },
+        : gsap.to(progress, {
+            p: 1,
+            ease: "none",
+            onUpdate: render,
+            scrollTrigger: {
+              trigger: body,
+              start: () => {
+                measureKeys();
+                range = [keys[0][0], keys[keys.length - 1][0]];
+                return range[0];
+              },
+              end: () => range[1],
+              scrub: 0.5,
+              invalidateOnRefresh: true,
             },
-          );
+          });
       if (still) render();
+      // a layout change (fonts, resize): rebuild the path once, re-measure the ranges
+      let queued = 0;
+      const relayout = () => {
+        cancelAnimationFrame(queued);
+        queued = requestAnimationFrame(() => {
+          build();
+          if (tween) ScrollTrigger.refresh();
+          else render();
+        });
+      };
+      document.fonts?.ready.then(relayout);
+      let lastW = body.clientWidth, lastH = body.clientHeight;
+      const ro = new ResizeObserver(() => {
+        if (body.clientWidth === lastW && body.clientHeight === lastH) return;
+        lastW = body.clientWidth;
+        lastH = body.clientHeight;
+        relayout();
+      });
+      ro.observe(body);
+
       return () => {
+        cancelAnimationFrame(queued);
         ro.disconnect();
         io.disconnect();
         probe.remove();
@@ -449,25 +531,7 @@ export default function AboutUs({ id = "about" }) {
         <div className="about-us__body">
           {/* the ribbon through the story (its path is built in JS) */}
           <svg className="about-us__path" aria-hidden="true" preserveAspectRatio="none">
-            <defs>
-              {/* the brush: ragged, streaky edges (the stroke's rim broken up
-                  by fine noise, its core kept solid) and a slight wobble. Its
-                  area is the whole drawing (plus the entry from off screen):
-                  a box round the line's centre would clip its width */}
-              <filter id={`${id}-brush`} filterUnits="userSpaceOnUse" x="-20%" y="-2%" width="140%" height="104%" colorInterpolationFilters="sRGB">
-                <feMorphology in="SourceGraphic" operator="erode" radius="2.5" result="core" />
-                <feTurbulence type="fractalNoise" baseFrequency="0.09 0.011" numOctaves="3" seed="4" result="grain" />
-                <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -4.6" result="bristles" />
-                <feComposite in="SourceGraphic" in2="bristles" operator="in" result="rim" />
-                <feMerge result="brush">
-                  <feMergeNode in="rim" />
-                  <feMergeNode in="core" />
-                </feMerge>
-                <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="wave" />
-                <feDisplacementMap in="brush" in2="wave" scale="5" xChannelSelector="R" yChannelSelector="G" />
-              </filter>
-            </defs>
-            <path className="about-us__path-line" filter={`url(#${id}-brush)`} />
+            <path className="about-us__path-line" />
           </svg>
 
           <header className="about-us__head">

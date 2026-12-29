@@ -15,6 +15,25 @@
   max-width: 34ch;
   color: var(--ink-muted);
 }
+/* a page that, for now, shows only its name: centred on the screen */
+.page-name {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--nav-h) var(--gutter);
+  background: var(--page-bg);
+  text-align: center;
+}
+.page-name__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 2rem + 9vw, 11rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
 .page-top {
   padding-top: var(--nav-h);
   background: var(--page-bg);

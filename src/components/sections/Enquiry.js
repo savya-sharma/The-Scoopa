@@ -3,12 +3,14 @@
 // ============================================================================
 // CHAPTER 7 — LET'S CONNECT: "LET'S START SOMETHING GOOD."
 // One heading, a short introduction and the form (EnquiryForm.js). Nothing
-// decorative competes with the form. Also used by the /enquiry page.
+// decorative competes with the form: the label stickers (ScoopLabels.js)
+// sit under the introduction. Also used by the /enquiry page.
 // ============================================================================
 import Eyebrow from "@/components/ui/Eyebrow";
 import { RevealText } from "@/components/ui/Reveal";
 import EnquiryForm from "@/components/sections/EnquiryForm";
-import { enquiry } from "@/data/content";
+import { LabelPile } from "@/components/ui/ScoopLabels";
+import { enquiry, labelPiles } from "@/data/content";
 import { contact } from "@/data/site";
 
 export default function Enquiry({ id = "enquire", headingLevel = "h2" }) {
@@ -37,6 +39,7 @@ export default function Enquiry({ id = "enquire", headingLevel = "h2" }) {
               )}
             </ul>
           )}
+          <LabelPile className="enquiry__labels" items={labelPiles.enquiry} />
         </div>
         <div className="enquiry__form-wrap">
           <EnquiryForm />

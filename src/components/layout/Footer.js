@@ -19,7 +19,7 @@ export default function Footer() {
   useEffect(() => setYear(new Date().getFullYear()), []);
 
   return (
-    <footer className="footer">
+    <footer className="footer" data-theme="dark">
       <div className="footer__inner container">
         <div className="footer__brand">
           <p className="footer__tagline t-script">{brand.tagline}</p>

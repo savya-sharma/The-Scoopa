@@ -1,17 +1,19 @@
 "use client";
 
 // ============================================================================
-// PathTransition — Scoopa's page transition: one looping line that swells
-// until it covers the screen.
+// PathTransition — Scoopa's page transition: two bold looping strokes.
 //
-//   cover    a thin blue line draws itself across the screen along a big
-//            looping path (DrawSVG 0% → 100%) while its stroke swells from
-//            2 to 300 and the overlay fades in; at full width the loops
-//            overlap and hide the page completely (checked at every screen
-//            shape: the path is drawn with "slice" and 1.3× over-scale).
-//   reveal   the line's tail chases its head off the end of the path
-//            (DrawSVG → "100% 100%") as the stroke thins back to 2; the
-//            overlay fades out over the last half second; then it resets.
+//   cover    two bold strokes draw themselves across the screen together
+//            along big looping paths (stroke-dashoffset length → 0) while
+//            they swell from 200 to 700 (box units): fully drawn and
+//            swollen, they hide the whole page (checked at phone, tablet,
+//            desktop and ultra-wide shapes, with the SVG at 1.5×).
+//   reveal   each stroke's tail chases its head off the end of its path
+//            (dashoffset 0 → -length) as it thins back to 200; then it resets.
+//
+// The SVG is stretched to the screen (preserveAspectRatio "none"); colours
+// come from CSS variables (path-transition.css): --transition-stroke-1 and
+// --transition-stroke-2.
 //
 // Driven by TransitionProvider (which owns routing, #hash jumps, browser
 // back/forward and reduced motion):
@@ -24,32 +26,35 @@
 import { useEffect, useImperativeHandle, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 
-// the line's path, in a 1316 × 664 box
-const PATH =
-  "M13.4746 291.27C13.4746 291.27 100.646 -18.6724 255.617 16.8418C410.588 52.356 61.0296 431.197 233.017 546.326C431.659 679.299 444.494 21.0125 652.73 100.784C860.967 180.556 468.663 430.709 617.216 546.326C765.769 661.944 819.097 48.2722 988.501 120.156C1174.21 198.957 809.424 543.841 988.501 636.726C1189.37 740.915 1301.67 149.213 1301.67 149.213";
+// the two strokes, in a 2453 × 2535 box (drawn first to last)
+const PATHS = [
+  "M227.549 1818.76C227.549 1818.76 406.016 2207.75 569.049 2130.26C843.431 1998.85 -264.104 1002.3 227.549 876.26C552.918 792.849 773.647 2456.11 1342.05 2130.26C1885.43 1818.76 14.9644 455.772 760.548 137.262C1342.05 -111.152 1633.5 2266.35 2209.55 1972.7602C755.6 1679.18 1536.63 384.467 1826.55 137.262C2013.5 -22.1463 2209.55 381.262 2209.55 381.262",
+  "M1661.28 2255.51C1661.28 2255.51 2311.09 1960.37 2111.78 1817.01C1944.47 1696.67 718.456 2870.17 499.781 2255.51C308.969 1719.17 2457.51 1613.83 2111.78 963.512C1766.05 313.198 427.949 2195.17 132.281 1455.51C-155.219 736.292 2014.78 891.514 1708.78 252.012C1437.81 -314.29 369.471 909.169 132.281 566.512C18.1772 401.672 244.781 193.012 244.781 193.012",
+];
 
 const T = {
-  thin: 2, // the line at rest (box units)
-  thick: 300, // the line at full cover: wide enough that its loops hide the screen
-  cover: 1.5, // s: draw + swell
-  reveal: 1.5, // s: retract + thin
-  fadeIn: 0.5, // s: the overlay fades in as the line starts
-  fadeOutAt: 1, // s into the reveal, the overlay starts fading out…
-  fadeOut: 0.5, // …over this long
-  ease: "power2.inOut",
+  thin: 200, // the strokes as drawn (box units)
+  thick: 700, // fully swollen: the two hide the whole screen
+  cover: 1, // s: draw on + swell
+  reveal: 1, // s: retract + thin
+  ease: "power1.inOut",
 };
 
 export default function PathTransition({ ref }) {
   const root = useRef(null);
-  const path = useRef(null);
+  const paths = useRef([]);
   const state = useRef("hidden");
   const tl = useRef(null);
   const settled = useRef(Promise.resolve());
 
-  // the start: an undrawn thin line, the overlay hidden
+  // each stroke's length (its dash: the whole path, offset by the same to hide it)
+  const lengths = useRef([]);
+  // the start: undrawn, thin strokes, idle
   const reset = () => {
-    gsap.set(path.current, { drawSVG: "0%", strokeWidth: T.thin });
-    gsap.set(root.current, { opacity: 0 });
+    paths.current.forEach((path, i) => {
+      const len = (lengths.current[i] ??= path.getTotalLength());
+      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len, attr: { "stroke-width": T.thin } });
+    });
     delete root.current.dataset.active;
     state.current = "hidden";
   };
@@ -67,8 +72,7 @@ export default function PathTransition({ ref }) {
     setCovered() {
       tl.current?.kill();
       root.current.dataset.active = "";
-      gsap.set(root.current, { opacity: 1 });
-      gsap.set(path.current, { drawSVG: "100%", strokeWidth: T.thick });
+      gsap.set(paths.current, { strokeDashoffset: 0, attr: { "stroke-width": T.thick } });
       state.current = "covered";
       settled.current = Promise.resolve();
     },
@@ -89,9 +93,8 @@ export default function PathTransition({ ref }) {
               done();
             },
           })
-          .to(root.current, { opacity: 1, duration: T.fadeIn, ease: T.ease }, 0)
-          // the line draws along its path as it swells to cover the screen
-          .to(path.current, { drawSVG: "100%", strokeWidth: T.thick, duration: T.cover, ease: T.ease }, 0);
+          // the strokes draw across the screen together, swelling to cover it
+          .to(paths.current, { strokeDashoffset: 0, attr: { "stroke-width": T.thick }, duration: T.cover, ease: T.ease }, 0);
       });
     },
 
@@ -107,17 +110,18 @@ export default function PathTransition({ ref }) {
               resolve();
             },
           })
-          // the tail chases the head off the end of the path, thinning as it goes
-          .to(path.current, { drawSVG: "100% 100%", strokeWidth: T.thin, duration: T.reveal, ease: T.ease }, 0)
-          .to(root.current, { opacity: 0, duration: T.fadeOut, ease: T.ease }, T.fadeOutAt);
+          // each one's tail chases its head off the end, thinning as it goes
+          .to(paths.current, { strokeDashoffset: (i) => -lengths.current[i], attr: { "stroke-width": T.thin }, duration: T.reveal, ease: T.ease }, 0);
       });
     },
   }));
 
   return (
     <div ref={root} className="path-transition" aria-hidden="true">
-      <svg className="path-transition__svg" viewBox="0 0 1316 664" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <path ref={path} className="path-transition__path" d={PATH} />
+      <svg className="path-transition__svg" viewBox="0 0 2453 2535" fill="none" preserveAspectRatio="none" focusable="false">
+        {PATHS.map((d, i) => (
+          <path key={i} ref={(el) => (paths.current[i] = el)} className={`path-transition__path path-transition__path--${i + 1}`} d={d} strokeWidth="200" />
+        ))}
       </svg>
     </div>
   );

@@ -20,7 +20,8 @@ import { useGsap } from "@/hooks/useGsap";
 import { EASE, prefersReducedMotion } from "@/lib/motion";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { RevealText } from "@/components/ui/Reveal";
-import { parentBrand as copy } from "@/data/content";
+import { LabelPile } from "@/components/ui/ScoopLabels";
+import { labelPiles, parentBrand as copy } from "@/data/content";
 import { brand } from "@/data/site";
 
 export default function ParentBrand({ id = "nav" }) {
@@ -88,6 +89,7 @@ export default function ParentBrand({ id = "nav" }) {
           <RevealText as="p" className="brand__text" delay={0.15}>
             {copy.text}
           </RevealText>
+          <LabelPile className="brand__labels" items={labelPiles.brand} />
         </div>
 
         <figure className="emblem" aria-label={`${copy.navWordmark}: ${copy.parentRole}. ${brand.name}: ${copy.childRole}.`}>

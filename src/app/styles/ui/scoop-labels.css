@@ -1,0 +1,63 @@
+/* ============================================================================
+   SCOOPA LABEL STICKERS (components/ui/ScoopLabels.js): tilted capsule
+   labels with a two-tone lowercase wordmark, the wordmark alone, and
+   thin-line starbursts, piled loosely in a box in the flow.
+   Everything is in em of the pile's font size, so the pile scales as one.
+   ========================================================================== */
+.label-pile {
+  --pile-h: 8em; /* the box's height (the pile's items are placed in it) */
+  position: relative;
+  width: min(100%, 13.5em);
+  height: var(--pile-h);
+  font-size: clamp(1.15rem, 0.8rem + 1vw, 1.75rem);
+  pointer-events: none;
+  user-select: none;
+}
+
+.scoop-label,
+.scoop-burst {
+  position: absolute;
+  display: block;
+}
+.scoop-label__in,
+.scoop-burst__in {
+  display: block;
+}
+
+/* the wordmark: lowercase, heavy, tight, two colours */
+.scoop-label__in {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1em;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.scoop-label__a { color: var(--a); }
+.scoop-label__b { color: var(--b); }
+
+/* the capsule: a long rounded pill in a flat bright colour */
+.scoop-label--pill .scoop-label__in {
+  padding: 0.34em 1.15em 0.42em;
+  border-radius: 999px;
+  background: var(--bg);
+}
+/* the wordmark alone sits a touch smaller */
+.scoop-label--word .scoop-label__in {
+  font-size: 0.86em;
+}
+
+.scoop-burst svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ----- where the piles sit: under each section's copy ----- */
+.roots__labels,
+.brand__labels,
+.enquiry__labels {
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+}

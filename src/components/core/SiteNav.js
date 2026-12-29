@@ -18,6 +18,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { EASE, prefersReducedMotion } from "@/lib/motion";
 import { getLenis, onAppReady } from "@/lib/appState";
 import { brand, navigation, pages } from "@/data/site";
+import TransitionLink from "@/components/core/TransitionLink";
 import { splashHero } from "@/data/content";
 import { productBySlug } from "@/data/products";
 
@@ -110,7 +111,9 @@ export default function SiteNav() {
             trigger: sec,
             start: "top 40px",
             end: "bottom 40px",
-            onToggle: (self) => self.isActive && setDark(sec.dataset.theme === "dark"),
+            // cream while any dark section is under the header (and back
+            // to navy as it leaves the last one, either direction)
+            onToggle: () => setDark(triggers.some((t) => t.isActive && t.trigger?.dataset.theme === "dark")),
           }),
         ),
       );
@@ -242,7 +245,7 @@ export default function SiteNav() {
         {navigation.skipLink}
       </a>
       <header ref={header} className={`site-header${dark && !open ? " is-dark" : ""}${open ? " is-open" : ""}${hidden && !open ? " is-tucked" : ""}`}>
-        {/* the logo, not a link (disconnected, like the menu links) */}
+        {/* the logo, not a link */}
         <span className="site-header__logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={brand.wordmark.src} width={brand.wordmark.width} height={brand.wordmark.height} alt={brand.name} data-critical="" />
@@ -278,10 +281,9 @@ export default function SiteNav() {
                 .filter(Boolean)
                 .map((p, i) => (
                   <li key={p.href}>
-                    {/* disconnected for now: the page names don't navigate yet,
-                        choosing one just closes the menu */}
-                    <button
-                      type="button"
+                    {/* the page, through the page transition; the menu closes as it starts */}
+                    <TransitionLink
+                      href={p.href}
                       className="menu__link"
                       aria-current={isCurrent(p.href) ? "page" : undefined}
                       onClick={() => close()}
@@ -301,7 +303,7 @@ export default function SiteNav() {
                       <svg className="menu__swoosh" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
                         <path d={SWOOSHES[0]} />
                       </svg>
-                    </button>
+                    </TransitionLink>
                   </li>
                 ))}
             </ul>

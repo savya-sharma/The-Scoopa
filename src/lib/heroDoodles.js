@@ -10,6 +10,7 @@
 // height, so they keep their spots in the design at any width.
 //
 //   draw()   each draws itself on, then loops a hand-drawn "boil"
+//   show()   already drawn (no draw-on), looping: a screen seen before
 //   point()  the cursor: a doodle leans towards it as it comes near, and
 //            when it arrives the doodle springs (the zigzag stretches like a
 //            spring, the coil boings, the rays burst) and draws itself again
@@ -48,6 +49,7 @@ const SPRING = {
 export function createDoodles(root, { still = false } = {}) {
   let alive = true;
   let drawn = false;
+  let instant = false; // shown already drawn (no draw-on): show()
   const items = [...root.querySelectorAll("[data-doodle]")].map((el) => {
     const art = el.querySelector(".splash-hero__doodle-art");
     return {
@@ -63,6 +65,7 @@ export function createDoodles(root, { still = false } = {}) {
   });
 
   const play = (it) => it.anim?.playSegments([[0, DRAWN], [DRAWN, END]], true);
+  const boil = (it) => it.anim?.playSegments([DRAWN, END], true); // drawn, just the hand-drawn loop
 
   Promise.all([
     import("lottie-web/build/player/esm/lottie_light.min.js").then((m) => m.default),
@@ -73,7 +76,7 @@ export function createDoodles(root, { still = false } = {}) {
       items.forEach((it, i) => {
         it.anim = lottie.loadAnimation({ container: it.art, renderer: "svg", loop: true, autoplay: false, animationData: data[i] });
         if (still) it.anim.goToAndStop(DRAWN, true);
-        else if (drawn) play(it);
+        else if (drawn) (instant ? boil : play)(it);
         else it.anim.goToAndStop(0, true); // nothing drawn yet
       });
     })
@@ -174,6 +177,12 @@ export function createDoodles(root, { still = false } = {}) {
     place,
     point,
     release,
+    // already drawn (no draw-on), looping: for a screen seen before
+    show() {
+      drawn = true;
+      instant = true;
+      items.forEach((it) => alive && boil(it));
+    },
     draw() {
       drawn = true;
       items.forEach((it, i) => gsap.delayedCall(i * 0.22, () => alive && play(it)));

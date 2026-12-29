@@ -1,11 +1,11 @@
 "use client";
 
 // ============================================================================
-// TransitionProvider — every navigation goes through the swelling line
+// TransitionProvider — every navigation goes through the looping strokes
 // (PathTransition.js):
-//   1. the line draws itself and swells until it covers the screen
+//   1. two bold strokes draw across the screen until it's covered
 //   2. the destination is prepared (route pushed, or scroll jumped)
-//   3. the line retracts and thins away to reveal it
+//   3. the strokes retract off the ends of their paths to reveal it
 // (The curved wipe, TransitionLayer.js, now only carries the first-load
 // loader: Loader.js reaches it through getCurtain().)
 //

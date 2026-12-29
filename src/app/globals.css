@@ -24,6 +24,7 @@
 @import "./styles/ui/product.css" layer(components);
 @import "./styles/ui/pack.css" layer(components);
 @import "./styles/ui/sticker.css" layer(components);
+@import "./styles/ui/scoop-labels.css" layer(components);
 @import "./styles/ui/lottie.css" layer(components);
 
 @import "./styles/sections/opening.css" layer(components); /* the opening screen */

@@ -1,9 +1,15 @@
-/* The page transition (components/core/PathTransition.js): one looping line
-   that swells until it covers the screen, then retracts and thins away.
+/* The page transition (components/core/PathTransition.js): two bold looping
+   strokes draw across the screen, swelling until they cover it, then
+   retract off the ends of their paths, thinning.
    Fixed above everything; while it runs it takes every pointer event, so
    nothing underneath can be clicked. */
 
 .path-transition {
+  /* the strokes' colours, from the brand palette: pink under, yellow on
+     top (the covered screen is mostly the second stroke). Not blue: the
+     opening screen is blue, so a blue stroke would vanish over it. */
+  --transition-stroke-1: var(--pink);
+  --transition-stroke-2: var(--yellow);
   position: fixed;
   top: 0;
   left: 0;
@@ -11,30 +17,35 @@
   height: 100vh;
   height: 100lvh; /* under mobile toolbars too */
   z-index: var(--z-curtain);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
   pointer-events: none;
-  opacity: 0;
   visibility: hidden; /* idle */
 }
 .path-transition[data-active] {
   visibility: visible;
   pointer-events: auto;
 }
+/* stretched to the screen and past its edges (1.5×), so the swollen
+   strokes reach into every corner */
 .path-transition__svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
   overflow: visible;
-  scale: 1.3; /* a little past the edges, so the swollen line fills the corners */
+  scale: 1.5;
 }
 .path-transition__path {
   fill: none;
-  stroke: #417af6; /* lighter than the opening screen's blue, so the line shows over it too */
-  stroke-width: 2;
+  /* stroke-width is the paths' attribute (200, swelling to 700 in
+     PathTransition.js): a CSS value here would override it */
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+.path-transition__path--1 {
+  stroke: var(--transition-stroke-1);
+}
+.path-transition__path--2 {
+  stroke: var(--transition-stroke-2);
 }

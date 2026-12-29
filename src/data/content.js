@@ -142,6 +142,7 @@ export const productsSection = {
   keyboardHint: "Scoopa boxes: drag, or use the left and right arrow keys. Enter opens the flavour in front.",
   viewAll: "View all products",
   openHint: "Open {name}",
+  thumbPick: "Show {name}", // the colour swatches under the slider
   announce: "{name}, {category}, {index} of {total}",
   // the stickers round the headline and in the corners (flavourStickers.js)
   stickers: {
@@ -300,4 +301,35 @@ export const pagesCopy = {
   enquiry: {
     label: "Enquiry",
   },
+};
+
+// the Scoopa label stickers (components/ui/ScoopLabels.js): a pile under the
+// copy of three home sections. Each item: kind pill | word | burst; x, y (%
+// of the pile's box); tilt (deg); look (ScoopLabels.js LOOKS) and words for
+// labels; color and size (em) for bursts.
+export const labelPiles = {
+  roots: [
+    { kind: "burst", color: "var(--navy)", size: 2.6, x: 66, y: -14 },
+    { kind: "word", look: "ink", words: ["scoop", "smile"], x: 0, y: 0, tilt: -3 },
+    { kind: "pill", look: "teal", words: ["scoop", "smile"], x: 12, y: 21, tilt: 6 },
+    { kind: "pill", look: "yellow", words: ["scoop", "repeat"], x: 4, y: 47, tilt: -5 },
+    { kind: "burst", color: "var(--pink)", size: 2.3, x: 74, y: 50 },
+    { kind: "pill", look: "pink", words: ["good", "scoops"], x: 26, y: 72, tilt: 4 },
+  ],
+  brand: [
+    { kind: "word", look: "light", words: ["scoop", "smile"], x: 2, y: 0, tilt: -4 },
+    { kind: "burst", color: "var(--yellow)", size: 2.5, x: 70, y: -10 },
+    { kind: "pill", look: "yellow", words: ["scoop", "smile"], x: 14, y: 22, tilt: 5 },
+    { kind: "pill", look: "pink", words: ["little", "treats"], x: 3, y: 48, tilt: -6 },
+    { kind: "burst", color: "var(--pink)", size: 2.2, x: 76, y: 56 },
+    { kind: "pill", look: "orange", words: ["big", "smiles"], x: 28, y: 73, tilt: 3 },
+  ],
+  enquiry: [
+    { kind: "burst", color: "var(--teal)", size: 2.5, x: 70, y: -12 },
+    { kind: "pill", look: "orange", words: ["say", "hello"], x: 2, y: 2, tilt: -5 },
+    { kind: "word", look: "ink", words: ["scoop", "smile"], x: 22, y: 30, tilt: 3 },
+    { kind: "pill", look: "blue", words: ["scoop", "repeat"], x: 8, y: 50, tilt: 6 },
+    { kind: "burst", color: "var(--orange)", size: 2.2, x: 78, y: 62 },
+    { kind: "pill", look: "teal", words: ["good", "scoops"], x: 30, y: 74, tilt: -3 },
+  ],
 };

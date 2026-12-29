@@ -161,6 +161,7 @@ export default function ProductCarousel({ ref, products, label = productsSection
   const step = useCallback((dir) => goTo(Math.round(pos.current) + dir), [goTo]);
   const show = useCallback(
     (i) => {
+      if (locked.current) return; // not while the entrance plays
       const cur = Math.round(pos.current);
       let d = wrap(i - cur, n);
       if (d > n / 2) d -= n;

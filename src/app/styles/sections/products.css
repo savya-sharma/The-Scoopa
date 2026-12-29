@@ -1,7 +1,9 @@
 /* ============================================================================
    CHAPTER 3 — PRODUCTS (Products.js, ProductCarousel.js)
-   A playful product advert on yellow: a big condensed headline, floating
-   boxes, and open space beneath them down to the curved bottom edge.
+   A playful product advert in the opening screen's poster language
+   (opening.css): hero blue with faint contour lines, a tall stretched white
+   headline, white copy with yellow hand-drawn doodles, floating boxes, the
+   hero's round flavour thumbnails, down to the curved bottom edge.
    ========================================================================== */
 
 .products {
@@ -12,11 +14,28 @@
   padding-top: var(--section-pad);
   /* intentionally empty, generous space beneath the boxes */
   padding-bottom: calc(var(--section-pad) * 1.15);
-  background: var(--yellow);
+  background: var(--blue);
+  color: var(--cream);
   /* the curved bottom edge, as in the reference */
   border-radius: 0 0 50% 50% / 0 0 clamp(28px, 6vw, 90px) clamp(28px, 6vw, 90px);
   overflow: clip;
   isolation: isolate;
+}
+
+/* faint contour lines, as on the opening screen */
+.products__swirls {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.products .eyebrow {
+  color: rgb(255 255 255 / 0.85);
 }
 
 /* ------------------------------------------------------------- the header */
@@ -43,19 +62,25 @@
   gap: var(--space-3);
   text-align: center;
 }
+/* tall and condensed like SCOOP SMILE REPEAT: tight letters, stretched
+   from the top by --k (Products.js pads the wrap by the extra height) */
 .products__title {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: 0.01em;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
-  color: var(--cream);
+  color: #fff;
   max-width: 14ch;
+  transform: scaleY(var(--k));
+  transform-origin: 50% 0;
 }
 /* the stickers (flavourStickers.js) sit round the headline's corners,
    tilted, just touching its letters (positioned in em: they scale with it) */
 .products__title-wrap {
   position: relative;
+  --k: 1.45; /* the headline's stretch */
+  padding-bottom: calc((var(--k) - 1) * var(--title-h, 0px));
   font-size: clamp(3.2rem, 1.2rem + 7.4vw, 8.5rem); /* the title's size: the em below */
 }
 .products__title-wrap .products__title {
@@ -75,7 +100,7 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 6px 8px rgb(16 45 112 / 0.2));
+  filter: drop-shadow(0 6px 10px rgb(6 20 70 / 0.35));
 }
 /* the headline's two stickers sit on its ends, overlapping its first and
    last letters slightly, tilted (positioned in em, so they scale with it) */
@@ -87,7 +112,7 @@
 .products__sticker img {
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 6px 8px rgb(16 45 112 / 0.22));
+  filter: drop-shadow(0 8px 12px rgb(6 20 70 / 0.4));
 }
 .products__sticker--left {
   left: -0.82em;
@@ -122,12 +147,45 @@
 .products__corner .flavour-sticker--weekend { inset: 0; width: 100%; rotate: -12deg; }
 
 /* one intro line, centred under the headline */
-.products__intro {
-  max-width: 40ch;
+.products__intro-wrap {
+  position: relative;
   justify-self: center;
+}
+.products__intro {
+  max-width: 34ch;
   text-align: center;
-  font-weight: 500;
-  color: var(--navy);
+  font-size: clamp(1.05rem, 0.8rem + 0.7vw, 1.45rem);
+  line-height: 1.25;
+  font-weight: 600;
+  color: #fff;
+  text-wrap: pretty;
+}
+
+/* the yellow hand-drawn doodles (drawn in by Products.js) */
+.products__doodle {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/* rays over the headline's first letter, beside the card */
+.products__doodle--rays {
+  left: 0.28em;
+  top: -0.62em;
+  width: 0.5em;
+  rotate: -14deg;
+}
+/* a zigzag beside the intro's last line */
+.products__doodle--zig {
+  right: -2.6em;
+  top: 50%;
+  width: 1.5em;
+  translate: 0 -50%;
+  rotate: 8deg;
 }
 .products__head--compact .products__heading {
   margin-bottom: 0;
@@ -136,6 +194,85 @@
 /* ------------------------------------------------------------- the stage */
 .products__stage {
   position: relative;
+}
+/* the boxes' floor shadows, deeper on blue (as under the hero's box) */
+.products .pack__shadow {
+  background: radial-gradient(closest-side, rgb(6 20 70 / 0.5), transparent);
+}
+
+/* the flavour picker, in the hero's round outline style (opening.css): a
+   flat scoop of each flavour's colour, between previous / next buttons */
+.products__picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.75rem, 1.6vw, 1.5rem);
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+.products__thumbs {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.5rem, 0.9vw, 0.8rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.products__thumb,
+.products__arrow {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color 0.3s, background-color 0.3s, box-shadow 0.3s, scale 0.4s var(--ease-out, ease);
+}
+/* a swatch: the flavour's colour, lit from the top left like a scoop,
+   in a faint white ring */
+.products__thumb {
+  position: relative;
+  width: clamp(26px, 2.3vw, 34px);
+  aspect-ratio: 1;
+  border: 0;
+  background: radial-gradient(circle at 34% 30%, var(--swatch-glow) 0 14%, var(--swatch) 46%);
+  box-shadow: 0 0 0 2px var(--blue), 0 0 0 3.5px rgb(255 255 255 / 0.4);
+}
+/* a bigger hit area than the swatch (small on phones) */
+.products__thumb::before {
+  content: "";
+  position: absolute;
+  inset: -9px -5px;
+}
+/* the flavour in front: raised, in a bold white ring */
+.products__thumb.is-on {
+  scale: 1.3;
+  box-shadow: 0 0 0 2.5px var(--blue), 0 0 0 5px #fff, 0 6px 12px rgb(6 20 70 / 0.35);
+}
+/* previous / next: the hero's outline circles */
+.products__arrow {
+  width: clamp(44px, 3.6vw, 54px);
+  aspect-ratio: 1;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.products__arrow--next svg {
+  scale: -1 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .products__thumb:not(.is-on):hover {
+    scale: 1.15;
+    box-shadow: 0 0 0 2px var(--blue), 0 0 0 3.5px #fff;
+  }
+  .products__arrow:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.18);
+    scale: 1.06;
+  }
+}
+.products__thumb:focus-visible,
+.products__arrow:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 5px;
 }
 
 /* ------------------------------------------------------------- the slider */
@@ -151,7 +288,7 @@
   -webkit-touch-callout: none; /* iOS: a long press drags, no image menu */
 }
 .carousel__stage:focus-visible {
-  outline: 3px solid var(--navy);
+  outline: 3px solid var(--yellow);
   outline-offset: -6px;
   border-radius: var(--radius-lg);
 }
@@ -202,7 +339,7 @@
   justify-items: center;
   margin: clamp(0.25rem, 1.5vh, 1rem) 0 0;
   text-align: center;
-  color: var(--navy);
+  color: #fff;
   pointer-events: none;
 }
 .carousel__caption-text {
@@ -223,7 +360,7 @@
   font-size: clamp(0.75rem, 0.9vw, 0.9rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.75;
+  color: var(--yellow);
 }
 /* a new flavour in front: its name rises in */
 @keyframes carousel-caption-in {
@@ -245,8 +382,9 @@
   z-index: 20;
   padding: 0.3em 0.75em;
   border-radius: var(--radius-pill);
-  background: var(--navy);
-  color: var(--cream);
+  background: var(--yellow);
+  color: var(--navy);
+  font-weight: 700;
   font-family: var(--font-tech);
   font-variation-settings: var(--tech-axes);
   font-size: 0.78rem;
@@ -267,6 +405,22 @@
    the stacked headline for the "good mood" tag (it would cover the intro) */
 @media (max-width: 699px) {
   .products__corners {
+    display: none;
+  }
+  /* the picker fits a phone's width */
+  .products__picker {
+    gap: 0.7rem;
+  }
+  .products__thumbs {
+    gap: 0.55rem;
+  }
+  .products__thumb {
+    width: 22px;
+  }
+  .products__arrow {
+    width: 42px;
+  }
+  .products__doodle--zig {
     display: none;
   }
 }

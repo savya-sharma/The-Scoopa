@@ -20,7 +20,8 @@ import { gsap } from "@/lib/gsap";
 import { useGsap } from "@/hooks/useGsap";
 import { prefersReducedMotion } from "@/lib/motion";
 import Eyebrow from "@/components/ui/Eyebrow";
-import { location } from "@/data/content";
+import { LabelPile } from "@/components/ui/ScoopLabels";
+import { labelPiles, location } from "@/data/content";
 import { TOPO } from "@/data/map/topo";
 
 const at = ([x, y]) => ({ left: `${x}%`, top: `${y}%` });
@@ -58,6 +59,7 @@ export default function Location() {
           <span className="roots__status-note">{location.statusNote}</span>
         </p>
         <p className="roots__note">{location.markerNote}</p>
+        <LabelPile className="roots__labels" items={labelPiles.roots} />
       </div>
 
       <figure className="topo">
